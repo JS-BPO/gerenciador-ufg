@@ -352,6 +352,23 @@ main {
 .fin-bal-right{text-align:right}
 .fin-bal-month{font-size:16px;font-weight:900;color:var(--white)}
 .fin-bal-month.pos{color:#3DBE6B}.fin-bal-month.neg{color:var(--red)}
+.fin-adj{margin:0 0 8px}
+.fin-adj summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);padding:6px 2px;list-style:none}
+.fin-adj summary::-webkit-details-marker{display:none}
+.fin-adj[open] summary{color:var(--gold)}
+.fin-adj summary span{font-weight:600}
+.fee-chips{margin-bottom:12px}
+.fee-how{font-size:12px;font-weight:700;color:var(--gold);margin:-2px 2px 8px}
+.fee-box{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-radius:4px;opacity:.75;margin-right:2px;flex:0 0 auto}
+.fee-chips .chg-p{font-size:13px;padding:8px 11px}
+.fee-alldone{font-size:13px;font-weight:700;color:var(--green,#2ECC71);padding:10px 2px}
+.route-n{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:rgba(201,162,39,.14);color:var(--gold)}
+.route-n.ok{background:rgba(46,204,113,.15);color:var(--green,#2ECC71)}
+.route-n .ic{width:14px;height:14px}
+.route .todo-row.paid .todo-t{color:var(--muted)}
+.vagas-when{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.vagas-day-hint{font-size:11px;line-height:1.5;color:var(--muted);margin:-4px 2px 2px}
+.vagas-day-hint b{color:var(--gold)} .vagas-day-hint a{color:var(--gold);font-weight:700}
 .fin-todo{background:var(--graphite);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px}
 .todo-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05)}
 .todo-row:first-child{border-top:none}
@@ -575,6 +592,34 @@ main {
 .input-txt::placeholder { color:var(--muted2); }
 
 /* Roster: 3 cols mobile, more on bigger screens */
+.roster-head{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.roster-head .btn-sm{padding:8px 14px;font-size:12px;white-space:nowrap}
+.rr-away-cnt{font-size:10px;font-weight:800;letter-spacing:.04em;color:#F0B429;background:rgba(240,180,41,.12);border:1px solid rgba(240,180,41,.35);border-radius:10px;padding:2px 8px;margin-left:4px;text-transform:none}
+.roster-add{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px}
+.roster-add .add-form{margin-bottom:8px}
+.roster-hint{font-size:11px;color:var(--muted);margin:0 2px 8px}
+.roster-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:620px){ .roster-list{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.roster-row .rr-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.roster-row .rr-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-row .rr-sub i{font-style:normal;font-weight:700}
+.roster-row .rr-sub i.g{color:var(--gold)} .roster-row .rr-sub i.a{color:#F0B429}
+.roster-row{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--white,#F4EEDF);text-align:left;cursor:pointer;font:inherit}
+.roster-row:active{transform:scale(.99)}
+.roster-row .rr-name{min-width:0;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.roster-row .rr-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.rr-tag{font-size:10px;font-weight:700;padding:3px 7px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--muted);white-space:nowrap}
+.rr-tag.guest{color:var(--gold);background:rgba(201,162,39,.12)}
+.rr-tag.away{color:#F0B429;background:rgba(240,180,41,.12)}
+.roster-row.away{border-color:rgba(240,180,41,.35)}
+.roster-row.away .rr-name{color:var(--muted)}
+.roster-row .rr-go{color:var(--muted);display:inline-flex}
+.roster-row .rr-go .ic{width:15px;height:15px}
+.ep-away-opts{display:flex;gap:6px;flex-wrap:wrap}
+.ep-away-opts button{flex:1 1 auto;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--white,#F4EEDF);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ep-away-opts button.on{border-color:var(--gold);background:rgba(201,162,39,.16);color:var(--gold)}
+.ep-away-hint{font-size:11px;line-height:1.5;color:var(--muted);margin-top:6px}
+.ep-del{display:block;margin:14px auto 0;background:none;border:0;color:var(--red,#E05252);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .roster-grid {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1926,7 +1971,11 @@ body { max-width:100%; overflow-x:clip; }
   <!-- ELENCO -->
   <div id="tab-roster" class="tab-panel">
 
-    <div class="section-label">Adicionar Jogador</div>
+    <div class="roster-head">
+      <div class="section-label" style="margin:0;flex:1">Elenco <span class="cnt" id="roster-count">0</span> <span class="rr-away-cnt" id="roster-away-count" style="display:none"></span></div>
+      <button type="button" class="btn btn-gold btn-sm" id="roster-add-btn" onclick="rosterAddToggle()">＋ Adicionar</button>
+    </div>
+    <div id="roster-add" class="roster-add" style="display:none">
     <div class="add-form">
       <input class="input-txt" id="new-name" type="text" placeholder="Nome ou apelido do jogador" maxlength="25"
         onkeydown="if(event.key==='Enter')addPlayer()">
@@ -1942,9 +1991,9 @@ body { max-width:100%; overflow-x:clip; }
       <label><input type="checkbox" id="new-guest" checked onchange="addOptsSync()"> Convidado</label>
       <label id="new-confirm-wrap"><input type="checkbox" id="new-confirm" checked> Já confirmar presença</label>
     </div>
-
-    <div class="section-label">Elenco <span class="cnt" id="roster-count">0</span></div>
-    <div class="roster-grid" id="roster-grid"></div>
+    </div>
+    <div class="roster-hint">Toque no nome para editar ou marcar como machucado / fora um tempo.</div>
+    <div class="roster-list" id="roster-grid"></div>
 
   </div>
 
@@ -2013,6 +2062,8 @@ body { max-width:100%; overflow-x:clip; }
         </div>
       </div>
 
+      <!-- ── ROTEIRO DO MÊS (para quem for cuidar do caixa) ── -->
+      <div id="fin-route"></div>
       <!-- ── PENDÊNCIAS DO MÊS (resolve com 1 toque) ── -->
       <div class="section-label">Pendências do mês <span class="cnt" id="fin-todo-count">0</span></div>
       <div class="fin-todo" id="fin-todo"></div>
@@ -2058,6 +2109,7 @@ body { max-width:100%; overflow-x:clip; }
     <!-- ════ MENSALIDADES ════ -->
     <div class="fin-sub" id="fin-sub-fees">
       <div class="section-label">💳 Mensalidades</div>
+      <details class="fin-adj"><summary>⚙️ Valor e vencimento <span id="fin-adj-sum"></span></summary>
       <div class="fin-fee-config">
         <label>Valor padrão R$
           <input id="fin-fee-val" type="number" min="1" max="999" step="1" class="fin-mini-input"
@@ -2068,9 +2120,9 @@ body { max-width:100%; overflow-x:clip; }
             onchange="finSetFeeDueDay(this.value)">
         </label>
       </div>
-      <div class="fin-hint">
-        Toque em <b>Marcar pago</b> quando a pessoa pagar. O valor fica gravado no momento do pagamento. Valor individual e quem é mensalista ficam em <b>Gerenciar pessoas</b>.
-      </div>
+      <div class="fin-hint" style="margin-top:6px">Valor individual e quem é mensalista ficam em <b>Gerenciar pessoas</b>. O valor fica gravado no momento do pagamento.</div>
+      </details>
+      <div class="fin-hint"><b style="color:#F0B429">⏳</b> = avisou no app que pagou: confira o comprovante e toque no nome para confirmar. Marcou errado? Toque de novo para desfazer.</div>
 
       <div class="fee-head" id="fin-fee-head"></div>
       <div id="fin-fee-grid"></div>
@@ -2332,11 +2384,25 @@ body { max-width:100%; overflow-x:clip; }
         <input type="checkbox" id="ep-guest" style="width:16px;height:16px;accent-color:var(--gold)">
         Convidado <span style="color:var(--muted);font-weight:400">— não faz parte do elenco fixo</span>
       </label>
+      <div class="fin-modal-field">
+        <label>Situação</label>
+        <div class="ep-away-opts" id="ep-away-opts">
+          <button type="button" data-v="" onclick="epAwaySet('')">Disponível</button>
+          <button type="button" data-v="injured" onclick="epAwaySet('injured')">🩹 Machucado</button>
+          <button type="button" data-v="off" onclick="epAwaySet('off')">✈️ Fora um tempo</button>
+        </div>
+      </div>
+      <div class="fin-modal-field" id="ep-away-until-wrap" style="display:none">
+        <label>Volta em <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(opcional — vazio = até mudar aqui)</span></label>
+        <input class="input-txt" id="ep-away-until" type="date">
+        <div class="ep-away-hint">Enquanto estiver assim, entra como <b>Não vai</b> na lista de cada semana. Se melhorar antes, é só tocar em <b>Vou jogar</b>.</div>
+      </div>
     </div>
     <div class="fin-modal-actions" style="margin-top:16px">
       <button class="btn btn-gold" style="flex:1" onclick="saveEditPlayer()">💾 Salvar</button>
       <button class="btn btn-ghost" onclick="closeEditPlayer()">Cancelar</button>
     </div>
+    <button type="button" class="ep-del" onclick="epDelete()">🗑 Excluir do elenco</button>
   </div>
 </div>
 <!-- ═══ PERSON EDIT MODAL (Financeiro › Pessoas) ═══════════════ -->
@@ -2392,11 +2458,18 @@ body { max-width:100%; overflow-x:clip; }
         </div>
         <div id="vagas-modal-counter" class="vagas-counter"></div>
       </div>
-      <div class="fin-modal-field">
-        <label>⏰ Horário do jogo</label>
-        <input class="input-txt" id="vagas-modal-time" type="text" maxlength="12"
-          placeholder="Ex: 20h" oninput="vagasModalTimeChange(this.value)">
+      <div class="vagas-when">
+        <div class="fin-modal-field">
+          <label>📅 Dia do jogo</label>
+          <input class="input-txt" id="vagas-modal-day" type="date" onchange="vagasModalDayChange(this.value)">
+        </div>
+        <div class="fin-modal-field">
+          <label>⏰ Horário</label>
+          <input class="input-txt" id="vagas-modal-time" type="text" maxlength="12"
+            placeholder="Ex: 20h" oninput="vagasModalTimeChange(this.value)">
+        </div>
       </div>
+      <div class="vagas-day-hint" id="vagas-day-hint"></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">
         <input type="checkbox" id="vagas-modal-incluir-pendentes" onchange="vagasModalUpdatePreview()">
         🔔 Incluir lembrete de quem não respondeu
@@ -2621,6 +2694,23 @@ function listCycleKey(){
   const d = getNextGameDate();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+// ─── AFASTADO (machucado / fora por um tempo) ─────────────────
+// p.away = { type:'injured'|'off', until:'AAAA-MM-DD'|null }. Enquanto valer, a pessoa
+// entra como "Não vai" em cada semana (awayAuto = semana). Se ela mesma mudar a presença,
+// vale a escolha dela naquela semana (awayOk = semana).
+const AWAY_TYPES = { injured:'Machucado', off:'Fora' };
+function awayActive(p, k){
+  if(!p || !p.away || !AWAY_TYPES[p.away.type]) return false;
+  try{ k = k || listCycleKey(); }catch(e){ return false; }
+  return !p.away.until || k < p.away.until;
+}
+function awayLabel(p, withDate = true){
+  if(!awayActive(p)) return '';
+  const t = AWAY_TYPES[p.away.type];
+  if(!withDate || !p.away.until) return t;
+  const [, m, d] = p.away.until.split('-');
+  return `${t} · volta ${d}/${m}`;
+}
 function listAutoReset(arr){
   if(!Array.isArray(arr)) return false;
   let k; try{ k = listCycleKey(); }catch(e){ return false; } // ainda carregando
@@ -2630,6 +2720,11 @@ function listAutoReset(arr){
       if(!p.markFor){ p.markFor = k; changed = true; }
       else if(p.markFor < k){ p.present = false; p.declined = false; delete p.markFor; changed = true; }
     } else if(p.markFor){ delete p.markFor; changed = true; }
+    if(p.awayOk && p.awayOk < k){ delete p.awayOk; changed = true; }
+    if(p.awayAuto && p.awayAuto < k){ delete p.awayAuto; changed = true; }
+    if(awayActive(p, k) && !p.present && !p.declined && p.awayOk !== k){
+      p.declined = true; p.markFor = k; p.awayAuto = k; changed = true;
+    }
   });
   return changed;
 }
@@ -2654,7 +2749,12 @@ function savePresence(id){
   listAutoReset(players);
   localStorage.setItem(KEY,JSON.stringify(players));
   const p = players.find(x=>x.id===id);
-  if(p && typeof fbPushPresence === 'function') fbPushPresence(id, { present: !!p.present, declined: !!p.declined });
+  if(!p) return;
+  let k = null; try{ k = listCycleKey(); }catch(e){}
+  if(awayActive(p, k)) p.awayOk = k; else delete p.awayOk;
+  delete p.awayAuto;
+  localStorage.setItem(KEY,JSON.stringify(players));
+  if(typeof fbPushPresence === 'function') fbPushPresence(id, { present: !!p.present, declined: !!p.declined, awayOk: p.awayOk || null, awayAuto: null });
 }
 
 function initData(){
@@ -2780,7 +2880,7 @@ function gameIsCancelled(){
   try{ return !!(gameCancel && gameCancel.key === listCycleKey()); }catch(e){ return false; }
 }
 function gameDayLabel(){
-  try{ return `${String(WEEKDAYS[GAME_WEEKDAY]).toLowerCase()} (${fmtGameDate(getNextGameDate())})`; }catch(e){ return 'sexta'; }
+  try{ return `${String(gameWeekdayName()).toLowerCase()} (${fmtGameDate(getNextGameDate())})`; }catch(e){ return 'sexta'; }
 }
 function gameCancelReasonText(c){
   if(!c) return '';
@@ -3004,7 +3104,7 @@ function renderMeCard(){
   const conf   = players.filter(x => x.present).length;
   const restam = Math.max(0, GAME_SLOTS - conf);
   const pct    = Math.min(100, Math.round(conf / GAME_SLOTS * 100));
-  const jogo   = `${WEEKDAYS[GAME_WEEKDAY]} ${fmtGameDate(getNextGameDate())} · ${gameTime}`;
+  const jogo   = `${gameWeekdayName()} ${fmtGameDate(getNextGameDate())} · ${gameTime}`;
   if(p.present){
     box.innerHTML = `<div class="me-card me-ok">
       ${feeStrip(p)}
@@ -3021,10 +3121,10 @@ function renderMeCard(){
     box.innerHTML = `<div class="me-card me-out">
       ${feeStrip(p)}
       <div class="me-done"><div class="ico">✕</div><div>
-        <div class="t1">${p.name}, você marcou que não vai</div>
+        <div class="t1">${awayActive(p) && p.awayAuto ? `${p.name}, você está como ${awayLabel(p,false).toLowerCase()}` : `${p.name}, você marcou que não vai`}</div>
         <div class="t2">${jogo} · ${conf} de ${GAME_SLOTS} vagas</div></div></div>
       <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista atualizada no grupo</button>
-      <button type="button" class="me-undo" onclick="meAnswer(true)">Mudou de ideia? Vou jogar</button>
+      <button type="button" class="me-undo" onclick="meAnswer(true)">${awayActive(p) && p.awayAuto ? 'Já pode jogar? Vou jogar' : 'Mudou de ideia? Vou jogar'}</button>
     </div>`;
     return;
   }
@@ -3075,7 +3175,7 @@ function renderPresence(){
   const acts=document.getElementById('presence-admin-actions');
   if(acts) acts.style.display = presIsAdmin() ? '' : 'none';
   el.innerHTML=sorted.map(p=>{ const can=presCanEdit(p); const claimed=p.fee==='pending'&&!p.isGuest&&feeClaimed(p); const owes=p.fee==='pending'&&!p.isGuest&&!claimed;
-    const sub=[p.isGK?'Goleiro':'', p.isGuest?'Convidado':''].filter(Boolean).join(' · ');
+    const sub=[p.isGK?'Goleiro':'', p.isGuest?'Convidado':'', awayLabel(p)].filter(Boolean).join(' · ');
     return `
     <div class="presence-item ${p.present?'selected':''} ${owes?'owes':''} ${claimed?'claimed':''} ${p.declined?'declined':''} ${can?'':'locked'} ${(!presIsAdmin() && can)?'mine':''}" onclick="toggleP(${p.id})">
       <div class="presence-check">${p.present?ic('check'):''}</div>
@@ -3471,18 +3571,40 @@ const WA_BRAND_HEADER = '⚽ *Rachão de Sexta - UFG*';
 // deve entrar na Lista de Confirmação (ver buildConfirmationMessage).
 const GAME_WEEKDAY = 5; // sexta-feira
 
-function isGameDay(date = new Date()){
-  return date.getDay() === GAME_WEEKDAY;
-}
-
-// Calcula a data do próximo jogo: hoje, se já for dia de jogo, ou a próxima
-// ocorrência de GAME_WEEKDAY a partir de hoje.
-function getNextGameDate(date = new Date()){
+// Jogo fora do dia normal (só uma semana): { date:'AAAA-MM-DD', replaces:'AAAA-MM-DD' }.
+// Definido pelo admin; vai junto com os avisos no doc "players".
+const GAME_DAY_KEY = 'ufg_game_day_v1';
+let gameDayOverride = (() => { try{ return JSON.parse(localStorage.getItem(GAME_DAY_KEY) || 'null'); }catch(e){ return null; } })();
+function _isoDay(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function _dayFromIso(iso){ const [y,m,dd] = iso.split('-').map(Number); return new Date(y, m-1, dd, 12, 0, 0); }
+// Próxima sexta (dia normal), sem levar em conta mudança de dia
+function getRegularGameDate(date = new Date()){
   const d = new Date(date);
   const diff = (GAME_WEEKDAY - d.getDay() + 7) % 7;
   d.setDate(d.getDate() + diff);
   return d;
 }
+function isGameDay(date = new Date()){
+  return _isoDay(getNextGameDate(date)) === _isoDay(date);
+}
+
+// Calcula a data do próximo jogo: hoje, se já for dia de jogo, ou a próxima
+// ocorrência de GAME_WEEKDAY a partir de hoje — respeitando o dia mudado pelo admin.
+function getNextGameDate(date = new Date()){
+  const reg = getRegularGameDate(date);
+  const o = gameDayOverride;
+  if(!o || !o.date) return reg;
+  const today = _isoDay(date), regIso = _isoDay(reg);
+  if(today <= o.date){
+    // a sexta normal vem antes e não é a que foi trocada: ela ainda vale
+    if(regIso < o.date && regIso !== o.replaces) return reg;
+    return _dayFromIso(o.date);
+  }
+  // o jogo trocado já passou: pula a sexta que ele substituiu
+  if(regIso === o.replaces){ const n = new Date(reg); n.setDate(n.getDate() + 7); return n; }
+  return reg;
+}
+function gameWeekdayName(){ try{ return WEEKDAYS[getNextGameDate().getDay()]; }catch(e){ return 'Sexta'; } }
 function fmtGameDate(date){
   const dd = String(date.getDate()).padStart(2,'0');
   const mm = String(date.getMonth()+1).padStart(2,'0');
@@ -3492,9 +3614,19 @@ function fmtGameDate(date){
 // ─── HORÁRIO DO JOGO (editável, sincronizado na nuvem) ─────────
 const GAME_TIME_KEY = 'ufg_game_time_v1';
 function gameTimeLoad(){ try{ const r=localStorage.getItem(GAME_TIME_KEY); if(r) return r; }catch(e){} return '20h'; }
+// O horário vai junto com os avisos no doc "players" (o doc gameTime é bloqueado
+// pelas regras do Firebase). Só o admin muda o horário de todo mundo.
+let _gameTimeTimer = null, _gameTimeDirty = false;
 function gameTimeSave(v){
   localStorage.setItem(GAME_TIME_KEY, v);
-  fbPush('gameTime', v);
+  if(typeof finIsAdmin !== 'function' || !finIsAdmin()) return;
+  _gameTimeDirty = true;
+  clearTimeout(_gameTimeTimer);
+  _gameTimeTimer = setTimeout(() => {
+    _gameTimeDirty = false;
+    try{ noticesPush(); }catch(e){}
+    try{ fbPush('gameTime', gameTime); }catch(e){} // reserva para versões antigas (pode falhar)
+  }, 800);
 }
 let gameTime = gameTimeLoad();
 
@@ -3994,7 +4126,7 @@ function fbKeepNotices(snap, obj){
   if(n) obj.notices = n;
   return obj;
 }
-function noticesState(){ return { cancel: gameCancel || null, extras: extrasPub || [] }; }
+function noticesState(){ return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null }; }
 function noticesPush(force){
   if(!finIsAdmin()) return;
   if(typeof fbDB === 'undefined' || !fbDB || !fbAuth || !fbAuth.currentUser || !window.__ufgPlayersReady) return;
@@ -4018,7 +4150,20 @@ function noticesApply(n){
     return;
   }
   window.__ufgNoticesSeen = true;
-  const st = { cancel: n.cancel || null, extras: Array.isArray(n.extras) ? n.extras : [] };
+  const st = { cancel: n.cancel || null, extras: Array.isArray(n.extras) ? n.extras : [], time: (typeof n.time === 'string' && n.time) ? n.time : null, gameDay: n.gameDay || null };
+  if(JSON.stringify(st.gameDay) !== JSON.stringify(gameDayOverride)){
+    gameDayOverride = st.gameDay;
+    try{ localStorage.setItem(GAME_DAY_KEY, JSON.stringify(gameDayOverride)); }catch(e){}
+    try{ vagasModalSyncDay(); }catch(e){}
+  }
+  if(!st.time){ st.time = gameTime || '20h'; if(finIsAdmin()) setTimeout(() => { try{ noticesPush(); }catch(e){} }, 300); }
+  else if(!_gameTimeDirty && st.time !== gameTime){
+    gameTime = st.time;
+    try{ localStorage.setItem(GAME_TIME_KEY, gameTime); }catch(e){}
+    const ti = document.getElementById('vagas-modal-time');
+    if(ti && document.activeElement !== ti) ti.value = gameTime;
+    try{ vagasModalUpdatePreview(); }catch(e){}
+  }
   _noticesLast = JSON.stringify(st);
   gameCancel = st.cancel;
   try{ localStorage.setItem(GAME_CANCEL_KEY, JSON.stringify(gameCancel)); }catch(e){}
@@ -4043,6 +4188,18 @@ function extrasPublish(){
 // ─── TOGGLE PAYMENT ───────────────────────────────────────────
 // Uma mensalidade por pessoa por mês: a chave é o id da pessoa, então não
 // existe como lançar duas vezes. O valor é congelado no momento do pagamento.
+// Toque no nome em Mensalidades: marca pago na hora; desmarcar pede confirmação
+function finFeeChip(personId){
+  const md = finMonthData(), pp = personById(personId); if(!pp) return;
+  const name = personName(pp);
+  if(md.fees[pp.id]){
+    finConfirm('Desfazer pagamento?', `${name} volta para "faltam pagar" em ${MONTHS[finMonth].toLowerCase()}.`, () => { finTogglePaid(personId); toast('↩️ Pagamento de ' + name + ' desfeito'); }, null, 'Desfazer');
+    return;
+  }
+  finTogglePaid(personId);
+  try{ haptic(); }catch(e){}
+  toast(`✅ ${name}: ${finFmt(md.fees[pp.id] ? md.fees[pp.id].val : personFee(pp, md.feeValue||15))} recebido`);
+}
 function finTogglePaid(personId){
   const md = finMonthData();
   const pp = personById(personId);
@@ -4458,7 +4615,35 @@ function playerFee(p, defaultFee){
 
 // Resumo consolidado de pendências do mês em exibição (mensalidades + avulsos + contas).
 // Só aparece quando há algo em aberto — some sozinho quando tudo estiver pago.
+function renderFinRoute(){
+  const el = document.getElementById('fin-route'); if(!el) return;
+  const now = new Date();
+  if(finYear !== now.getFullYear() || finMonth !== now.getMonth()){ el.innerHTML = ''; return; }
+  const md = finMonthData();
+  const mensal = finMensalistas(finYear, finMonth);
+  const pend = mensal.filter(pp => !finIsFeePaid(md, pp));
+  let claims = pend.filter(pp => { const pl = personPlayer(pp); return pl && feeClaimed(pl); }).length;
+  try{ finCharges().filter(c => !c.closed).forEach(c => { claims += chargeRows(c.id).filter(x => x.claim).length; }); }catch(e){}
+  const expPend = (md.expenses || []).filter(e => !finIsExpPaid(e));
+  const mes = String(MONTHS[finMonth]).toLowerCase();
+  const steps = [
+    { done: !pend.length, t: 'Cobrar as mensalidades', s: pend.length ? `${mensal.length - pend.length} de ${mensal.length} pagaram · faltam ${pend.length}` : 'Todo mundo pagou',
+      b: pend.length ? `<button type="button" class="todo-btn gold" onclick="finSendCobranca()">Cobrar</button>` : '' },
+    { done: !claims, t: 'Conferir quem avisou que pagou', s: claims ? `${claims} aguardando você conferir o comprovante` : 'Nada para conferir',
+      b: claims ? `<button type="button" class="todo-btn gold" onclick="finSubTab('fees')">Conferir</button>` : '' },
+    { done: !expPend.length, t: 'Pagar as contas do mês', s: expPend.length ? expPend.map(e => `${finEsc(e.desc)} ${finFmt(e.val)}`).join(' · ') : 'Contas pagas',
+      b: expPend.length ? `<button type="button" class="todo-btn gold" onclick="finSubTab('entries')">Ver</button>` : '' },
+    { done: false, last: true, t: 'Mandar o fechamento no grupo', s: `No fim de ${mes} (ou quando fechar o caixa)`,
+      b: `<button type="button" class="todo-btn gold" onclick="finSendWA()">Enviar</button>` }
+  ];
+  const ok = steps.filter(x => x.done).length;
+  el.innerHTML = `<div class="section-label">Roteiro do mês <span class="cnt">${ok}/3</span></div>
+    <div class="fin-todo route">${steps.map((x, i) => `<div class="todo-row ${x.done ? 'paid' : ''}">
+      <div class="route-n ${x.done ? 'ok' : ''}">${x.done ? ic('check') : i + 1}</div>
+      <div class="todo-t">${x.t}<small>${x.s}</small></div>${x.b}</div>`).join('')}</div>`;
+}
 function renderFinTodo(){
+  try{ renderFinRoute(); }catch(e){ console.warn(e); }
   const el = document.getElementById('fin-todo'); if(!el) return;
   const md = finMonthData();
   const s  = finMonthSummary(finYear, finMonth);
@@ -4615,9 +4800,18 @@ function renderFinFeeGrid(){
   };
   const isCl = pp => { const pl = personPlayer(pp); return !!(pl && feeClaimed(pl)); };
   const pend = list.filter(pp => !md.fees[pp.id]).sort((a,b) => (isCl(b)?1:0) - (isCl(a)?1:0)), paid = list.filter(pp => md.fees[pp.id]);
+  const adj = document.getElementById('fin-adj-sum');
+  if(adj) adj.textContent = `· ${finFmt(dfv)} · vence dia ${finData.feeDueDay || 'fim do mês'}`;
+  const chip = pp => {
+    const fee = md.fees[pp.id], isPaid = !!fee, cl = !isPaid && isCl(pp);
+    const own = pp.customFee != null && pp.customFee > 0;
+    const val = isPaid ? fee.val : personFee(pp, dfv);
+    return `<button type="button" class="chg-p ${isPaid ? 'paid' : cl ? 'claim' : ''}" onclick="finFeeChip(${pp.id})"
+      title="${isPaid ? 'Pago' + (fee.paidAt ? ' em ' + finFmtDate(fee.paidAt) : '') + ' — toque para desfazer' : cl ? 'Avisou que pagou — toque para confirmar' : 'Toque quando pagar'}">${isPaid ? ic('check') : cl ? ic('clock') : '<span class="fee-box"></span>'}${finEsc(personName(pp))}${own || (isPaid && val !== dfv) ? `<small>${finFmt(val)}</small>` : ''}</button>`;
+  };
   grid.innerHTML =
-    (pend.length ? `<div class="section-label">Pendentes <span class="cnt">${pend.length}</span></div><div class="fin-todo">${pend.map(feeRow).join('')}</div>` : '') +
-    (paid.length ? `<div class="section-label">Pagos <span class="cnt">${paid.length}</span></div><div class="fin-todo">${paid.map(feeRow).join('')}</div>` : '');
+    (pend.length ? `<div class="section-label">Faltam pagar <span class="cnt">${pend.length}</span></div><div class="fee-how">☝️ Toque no nome de quem pagou para marcar ✓</div><div class="chg-list fee-chips">${pend.map(chip).join('')}</div>` : '<div class="fee-alldone">✅ Todo mundo pagou este mês!</div>') +
+    (paid.length ? `<div class="section-label">Pagaram <span class="cnt">${paid.length}</span></div><div class="chg-list fee-chips">${paid.map(chip).join('')}</div>` : '');
   return;
   grid.innerHTML = list.map(pp => {
     const fee    = md.fees[pp.id];
@@ -5070,7 +5264,7 @@ function finSendCobranca(){
   const avisou  = new Set(mensal.filter(pp => { const pl = personPlayer(pp); return !finIsFeePaid(md, pp) && pl && feeClaimed(pl); }).map(personName));
   const pad     = n => String(n).padStart(2, '0');
   let jogo = '';
-  try{ jogo = `${String(WEEKDAYS[GAME_WEEKDAY]).toLowerCase()} (${fmtGameDate(getNextGameDate())})`; }catch(e){ jogo = 'sexta'; }
+  try{ jogo = `${String(gameWeekdayName()).toLowerCase()} (${fmtGameDate(getNextGameDate())})`; }catch(e){ jogo = 'sexta'; }
 
   let msg = '';
   msg += `${WA_BRAND_HEADER}\n`;
@@ -5906,7 +6100,13 @@ function sendConfirmationList(){
   _vagasModalConfirmados = confirmados.length;
 
   document.getElementById('vagas-modal-input').value = sugestao;
-  document.getElementById('vagas-modal-time').value = gameTime;
+  const _ti = document.getElementById('vagas-modal-time');
+  _ti.value = gameTime;
+  const _adm = typeof finIsAdmin === 'function' && finIsAdmin();
+  _ti.readOnly = !_adm;
+  _ti.title = _adm ? '' : 'O horário é definido pelo admin';
+  _ti.style.opacity = _adm ? '' : '.7';
+  vagasModalSyncDay();
   document.getElementById('vagas-modal-preview').style.display = 'none';
   document.getElementById('vagas-modal-incluir-pendentes').checked = isGameDay();
   vagasModalUpdateCounter();
@@ -5926,6 +6126,65 @@ function vagasModalStep(delta){
   v = Math.min(99, Math.max(1, v));
   inp.value = v;
   vagasModalUpdateCounter();
+}
+
+// Dia do jogo: o admin troca só a semana atual; depois volta para a sexta sozinho
+function vagasModalSyncDay(){
+  const di = document.getElementById('vagas-modal-day'); if(!di) return;
+  const adm = typeof finIsAdmin === 'function' && finIsAdmin();
+  di.value = _isoDay(getNextGameDate());
+  di.min = _isoDay(new Date());
+  di.disabled = !adm; di.style.opacity = adm ? '' : '.7';
+  const h = document.getElementById('vagas-day-hint');
+  if(h){
+    const troca = gameDayOverride && di.value === gameDayOverride.date;
+    h.innerHTML = troca
+      ? `⚠️ Essa semana o jogo é <b>${gameWeekdayName().toLowerCase()}</b>. Depois volta para sexta sozinho. <a href="#" onclick="event.preventDefault();vagasModalDayChange('')">Voltar para sexta</a>`
+      : (adm ? 'Jogo em outro dia essa semana? Troque a data aqui (vale só para essa semana).' : '');
+  }
+}
+function vagasModalDayChange(val){
+  if(!(typeof finIsAdmin === 'function' && finIsAdmin())){ vagasModalSyncDay(); return; }
+  const oldK = listCycleKey();
+  const reg = _isoDay(getRegularGameDate());
+  const prevOverride = gameDayOverride;
+  if(!val || val === reg){ gameDayOverride = null; }
+  else {
+    if(val < _isoDay(new Date())){ toast('⚠️ Escolha uma data de hoje em diante.'); vagasModalSyncDay(); return; }
+    const rep = (prevOverride && prevOverride.date === oldK) ? prevOverride.replaces : reg;
+    if(val > _isoDay(new Date(_dayFromIso(rep).getTime() + 6*864e5))){ toast('⚠️ A troca vale para a semana do jogo. Escolha até ' + fmtGameDate(new Date(_dayFromIso(rep).getTime() + 6*864e5)) + '.'); vagasModalSyncDay(); return; }
+    gameDayOverride = { date: val, replaces: rep };
+  }
+  try{ localStorage.setItem(GAME_DAY_KEY, JSON.stringify(gameDayOverride)); }catch(e){}
+  const newK = listCycleKey();
+  gameDayMoveCycle(oldK, newK);
+  vagasModalSyncDay(); vagasModalUpdatePreview();
+  try{ renderPresence(); }catch(e){}
+  toast(gameDayOverride ? `✅ Jogo dessa semana: ${gameWeekdayName().toLowerCase()} ${fmtGameDate(getNextGameDate())}` : '✅ Jogo de volta para sexta');
+}
+// Leva quem já confirmou/recusou para a nova data do jogo (nada se perde) e grava junto o aviso do dia
+function gameDayMoveCycle(oldK, newK){
+  const mv = p => { if(p.markFor === oldK) p.markFor = newK; if(p.awayAuto === oldK) p.awayAuto = newK; if(p.awayOk === oldK) p.awayOk = newK; };
+  if(oldK !== newK){
+    players.forEach(mv);
+    if(gameCancel && gameCancel.key === oldK){ gameCancel.key = newK; try{ localStorage.setItem(GAME_CANCEL_KEY, JSON.stringify(gameCancel)); }catch(e){} }
+    localStorage.setItem(KEY, JSON.stringify(players));
+  }
+  if(typeof fbDB === 'undefined' || !fbDB || !fbAuth || !fbAuth.currentUser || !window.__ufgPlayersReady) return;
+  const ref = fbDB.collection('ufg').doc('players'); let ts;
+  setSyncStatus('syncing');
+  fbDB.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const d = snap.exists ? snap.data() : {};
+    const arr = Array.isArray(d.data) ? d.data : JSON.parse(JSON.stringify(players));
+    if(oldK !== newK) arr.forEach(mv);
+    ts = Date.now(); _fbLastWriteTs.players = ts;
+    const st = noticesState();
+    _noticesLast = JSON.stringify(st);
+    tx.set(ref, { data: arr, updatedAt: ts, notices: Object.assign({ at: ts }, st) });
+    return arr;
+  }).then(arr => fbApplyPlayersResult(arr, ts))
+    .catch(err => { console.warn('Firestore (dia do jogo):', err.message); setSyncStatus('error'); toast('⚠️ Não salvou o dia na nuvem: ' + err.message); });
 }
 
 // Salva o horário editado, sincroniza na nuvem e atualiza a pré-visualização em tempo real
@@ -6002,14 +6261,15 @@ function buildConfirmationMessage(vagas, incluirPendentes = isGameDay()){
   const outros = [...gks.slice(2), ...rest].sort((a,b)=>a.name.localeCompare(b.name));     // demais confirmados (inclui goleiro extra, se houver), ordenados alfabeticamente
 
   // Quem marcou "não vai jogar" na tela de presença
-  const declinados = players.filter(p=>p.declined).map(p=>p.name+(p.isGuest?' 🤝':'')).sort((a,b)=>a.localeCompare(b));
+  const declinados = players.filter(p=>p.declined).map(p=>p.name+(p.isGuest?' 🤝':'')+(awayActive(p)?` (${awayLabel(p,false).toLowerCase()})`:'')).sort((a,b)=>a.localeCompare(b));
 
   // Quem ainda não respondeu (nem confirmou presença, nem recusou)
   const pendentes = players.filter(p=>!p.present && !p.declined && !p.isGuest).map(p=>p.name).sort((a,b)=>a.localeCompare(b));
 
   const gameDateLabel = fmtGameDate(getNextGameDate());
 
-  let msg = `${WA_BRAND_HEADER}\n🗒️ *Confirmação de Presença*\n📅 Jogo: ${gameDateLabel} às ${gameTime}\n\n`;
+  const diaTroca = gameDayOverride && _isoDay(getNextGameDate()) === gameDayOverride.date;
+  let msg = `${WA_BRAND_HEADER}\n🗒️ *Confirmação de Presença*\n📅 Jogo: ${diaTroca ? '*' + gameWeekdayName() + '* ' : ''}${gameDateLabel} às ${gameTime}${diaTroca ? ' ⚠️ _(dia diferente essa semana)_' : ''}\n\n`;
 
   msg += '✅ *Vai jogar*\n';
   for(let i=1;i<=vagas;i++){
@@ -6036,6 +6296,17 @@ function buildConfirmationMessage(vagas, incluirPendentes = isGameDay()){
   if(pendentes.length && incluirPendentes){
     msg += `\n⏳ *Ainda não respondeu (${pendentes.length})*\n`;
     msg += pendentes.map(name => `- ${name}`).join('\n') + '\n';
+  }
+
+  // Mensalidade do mês: só aparece enquanto alguém deve. ⏳ = avisou no app que pagou (aguardando conferência)
+  const devendo = players.filter(feeOwes).sort((a,b)=>a.name.localeCompare(b.name));
+  if(devendo.length){
+    const faltam = devendo.filter(p => !feeClaimed(p)).map(p => p.name);
+    const confer = devendo.filter(p => feeClaimed(p)).map(p => p.name + ' ⏳');
+    msg += `\n💰 *Mensalidade de ${feeMonthName()}*\n`;
+    if(faltam.length) msg += `Ainda falta${faltam.length > 1 ? 'm' : ''}: ${faltam.join(', ')}\n`;
+    if(confer.length) msg += `Conferindo comprovante: ${confer.join(', ')}\n`;
+    if(faltam.length) msg += `📲 ${FEE_PIX_LABEL.replace(/^PIX Mensalidade/i, 'Pix')}: ${FEE_PIX_KEY}\n`;
   }
 
   // Convite para confirmar pelo app (link + vagas restantes)
@@ -6114,21 +6385,29 @@ function renderRoster(){
     return;
   }
   const sorted=[...players].sort((a,b)=>a.name.localeCompare(b.name));
-  g.innerHTML=sorted.map(p=>`
-    <div class="player-card">
-      <div class="player-name" title="${p.name}">${p.name}</div>
-      <div class="player-level-badge">${playerLevelLabel(p)}</div>
-      <div class="player-card-actions">
-        <button class="player-edit-btn" onclick="openEditPlayer(${p.id})">${ic('edit')} Editar</button>
-        <button class="btn-del" onclick="delP(${p.id})" aria-label="Excluir">${ic('trash')}</button>
-      </div>
-    </div>`).join('');
+  const nAway = players.filter(p => awayActive(p)).length;
+  const ac = document.getElementById('roster-away-count');
+  if(ac){ ac.textContent = nAway ? `${nAway} afastado${nAway>1?'s':''}` : ''; ac.style.display = nAway ? '' : 'none'; }
+  g.innerHTML=sorted.map(p=>{
+    const aw = awayActive(p);
+    return `<button type="button" class="roster-row ${aw?'away':''}" onclick="openEditPlayer(${p.id})">
+      <span class="rr-txt"><span class="rr-name">${p.name}</span>
+        ${(p.isGK||p.isGuest||aw)?`<span class="rr-sub">${[p.isGK?'Goleiro':'', p.isGuest?'<i class="g">Convidado</i>':'', aw?`<i class="a">${awayLabel(p)}</i>`:''].filter(Boolean).join(' · ')}</span>`:''}</span>
+      <span class="rr-go">${ic('edit')}</span>
+    </button>`;}).join('');
   updateStats();
 }
 
 // ─── PLAYER EDIT MODAL ───────────────────────────────────────
 let _editPlayerId = null;
 
+function rosterAddToggle(force){
+  const box = document.getElementById('roster-add'); if(!box) return;
+  const open = force != null ? force : box.style.display === 'none';
+  box.style.display = open ? '' : 'none';
+  document.getElementById('roster-add-btn').textContent = open ? 'Fechar' : '＋ Adicionar';
+  if(open) setTimeout(() => document.getElementById('new-name').focus(), 50);
+}
 function openEditPlayer(id){
   const p = players.find(x => x.id === id);
   if(!p) return;
@@ -6143,8 +6422,23 @@ function openEditPlayer(id){
   gChk.checked  = !!p.isGuest;
   gChk.disabled = !admin && !p.isGuest;
   document.getElementById('ep-guest-wrap').style.display = (!admin && !p.isGuest) ? 'none' : 'flex';
+  epAwaySet(awayActive(p) ? p.away.type : '');
+  // Excluir: jogador só exclui convidado; quem é do elenco fixo só o admin tira
+  document.querySelector('#ep-modal-overlay .ep-del').style.display = (admin || p.isGuest) ? '' : 'none';
+  document.getElementById('ep-away-until').value = (awayActive(p) && p.away.until) || '';
   document.getElementById('ep-modal-overlay').style.display = 'flex';
-  setTimeout(() => document.getElementById('ep-name').focus(), 100);
+}
+let _epAway = '';
+function epAwaySet(v){
+  _epAway = v || '';
+  document.querySelectorAll('#ep-away-opts button').forEach(b => b.classList.toggle('on', b.dataset.v === _epAway));
+  document.getElementById('ep-away-until-wrap').style.display = _epAway ? '' : 'none';
+}
+function epDelete(){
+  const id = _editPlayerId; if(id == null) return;
+  const p = players.find(x => x.id === id);
+  if(!presIsAdmin() && p && !p.isGuest){ toast('🔒 Só o admin exclui quem é do elenco fixo.'); return; }
+  closeEditPlayer(); delP(id);
 }
 
 function closeEditPlayer(){
@@ -6181,13 +6475,34 @@ function saveEditPlayer(){
   p.isGuest   = document.getElementById('ep-guest').checked;
   const admin = typeof currentRole !== 'undefined' && currentRole === 'admin';
   if(!admin && !wasGuest) p.isGuest = false; // jogador não vira alguém do elenco em convidado
+  // Situação: machucado / fora por um tempo
+  const wasAway = awayActive(p), wasAuto = !!p.awayAuto && !!p.declined;
+  if(_epAway){
+    const until = document.getElementById('ep-away-until').value || null;
+    const k = listCycleKey();
+    if(until && until <= k){ toast('⚠️ A data de volta precisa ser depois do jogo desta semana.'); return; }
+    p.away = { type: _epAway, until };
+    delete p.awayOk;
+  } else {
+    delete p.away; delete p.awayOk;
+  }
   if(lvl === 'linha'){            // jogador escolheu "Linha": mantém o nível que o admin definiu
     if(p.isGK){ p.isGK = false; p.stars = 1; }
   } else {
     p.isGK  = lvl === 'gk';
     p.stars = lvl === 'gk' ? 1 : (parseInt(lvl) || 1);
   }
+  // Voltou a ficar disponível: tira o "Não vai" que o app tinha posto sozinho
+  const undoAuto = wasAway && !awayActive(p) && wasAuto;
+  if(undoAuto){ p.declined = false; delete p.awayAuto; }
+  listAutoReset(players);
   save(players);
+  // A situação vai junto com a presença, numa gravação só da pessoa
+  if(typeof fbPushPresence === 'function' && (wasAway || awayActive(p))){
+    fbPushPresence(p.id, { present: !!p.present, declined: !!p.declined, away: p.away || null, awayOk: null,
+                           awayAuto: undoAuto ? null : (p.awayAuto || null) });
+  }
+  try{ renderPresence(); }catch(e){}
 
   // ── Sincronizar Financeiro (somente Administrador) ──────────
   // A renomeação é propagada para TODOS os meses (antes só o mês aberto).
@@ -6205,6 +6520,10 @@ function saveEditPlayer(){
   renderRoster();
   if(p.isGuest && !wasGuest){
     toast('✅ ' + name + ' marcado como convidado! Cobre em Financeiro › Lançamentos (receitas avulsas).');
+  } else if(awayActive(p) && !wasAway){
+    toast('✅ ' + name + ' ficou como ' + awayLabel(p, false).toLowerCase() + ': entra como "Não vai" nas próximas listas.');
+  } else if(wasAway && !awayActive(p)){
+    toast('✅ ' + name + ' está disponível de novo!');
   } else {
     toast('✅ ' + name + ' atualizado!');
   }
@@ -6221,9 +6540,15 @@ function upd(id,field,val){
 function delP(id){
   const p = players.find(x=>x.id===id);
   if(!p) return;
+  if(!presIsAdmin() && !p.isGuest){ toast('🔒 Só o admin exclui quem é do elenco fixo.'); return; }
+  let msg = 'O jogador será removido do elenco.';
+  if(finIsAdmin()){
+    const pp = finPeopleOf().find(x => x.playerId === p.id);
+    if(pp && personIsMensalista(pp)) msg = 'Ele sai do elenco e da cobrança de mensalidade a partir de agora. O que já pagou continua no histórico do Financeiro.';
+  }
   finConfirm(
     `🗑️ Excluir "${p.name}"?`,
-    'O jogador será removido do elenco.',
+    msg,
     () => {
       players=players.filter(x=>x.id!==id);
       save(players); renderRoster();
@@ -6462,6 +6787,9 @@ function fbPushPresence(id, fields){
     if(!cp){ const loc = players.find(x => x.id === id); if(!loc) return arr; cp = JSON.parse(JSON.stringify(loc)); arr.push(cp); }
     cp.present  = !!fields.present;
     cp.declined = !!fields.declined;
+    if('away' in fields){ if(fields.away) cp.away = fields.away; else delete cp.away; }
+    if('awayOk' in fields){ if(fields.awayOk) cp.awayOk = fields.awayOk; else delete cp.awayOk; }
+    if('awayAuto' in fields){ if(fields.awayAuto) cp.awayAuto = fields.awayAuto; else delete cp.awayAuto; }
     listAutoReset(arr); // carimba o ciclo do jogo na marcação nova
     ts = Date.now(); _fbLastWriteTs.players = ts;
     tx.set(ref, fbKeepNotices(snap, { data: arr, updatedAt: ts }));
@@ -6516,6 +6844,8 @@ function fbPushPlayers(local, overridePresence){
         if(!c) return;
         p.present = !!c.present; p.declined = !!c.declined;
         if(c.markFor) p.markFor = c.markFor; else delete p.markFor;
+        if(c.awayOk) p.awayOk = c.awayOk; else delete p.awayOk;
+        if(c.awayAuto) p.awayAuto = c.awayAuto; else delete p.awayAuto;
       });
     }
     // "Já paguei" é sempre o da nuvem (quem escreve é o próprio jogador)
@@ -6637,7 +6967,7 @@ function fbStartSync(){
       try{ renderPresence(); }catch(e){}
     }
     if(d.updatedAt === _fbLastWriteTs.gameTime) return;
-    if(typeof d.data === 'string' && d.data) gameTime = d.data;
+    if(typeof d.data === 'string' && d.data && !window.__ufgNoticesSeen) gameTime = d.data;
     localStorage.setItem(GAME_TIME_KEY, gameTime);
     const timeInp = document.getElementById('vagas-modal-time');
     if(timeInp) timeInp.value = gameTime;
