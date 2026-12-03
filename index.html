@@ -3083,23 +3083,23 @@ function feeAlertOpen(force){
 function feeAlertClose(){ document.getElementById('fee-overlay').style.display = 'none'; }
 
 // Bloco "vai ficar para o churrasco?" (só aparece se houver churrasco no dia do jogo)
-function meChurBlock(p){
+function meChurBlock(p, notPlaying){
   const chur = churGameEvent();
   if(!chur) return '';
   const ans  = churMyAnswer(p);
   const qtd  = chur.participants.length;
   const desc = chur.desc ? ` — ${chur.desc}` : '';
   if(ans === null){
-    return `<div class="me-chur"><div class="q">${ic('grill')} Tem churrasco depois do jogo${desc}! Vai ficar?
+    return `<div class="me-chur"><div class="q">${ic('grill')} ${notPlaying ? `Não vai jogar, mas vem pro churrasco${desc}?` : `Tem churrasco depois do jogo${desc}! Vai ficar?`}
       <small>${qtd ? `${qtd} já ${qtd===1?'vai ficar':'vão ficar'}` : 'Seja o primeiro a confirmar'}</small></div>
       <div class="me-chur-btns">
-        <button type="button" class="me-chur-yes" onclick="meChurAnswer(true)">${ic('check')} Vou ficar</button>
-        <button type="button" class="me-chur-no" onclick="meChurAnswer(false)">Não fico</button>
+        <button type="button" class="me-chur-yes" onclick="meChurAnswer(true)">${ic('check')} ${notPlaying ? 'Vou no churrasco' : 'Vou ficar'}</button>
+        <button type="button" class="me-chur-no" onclick="meChurAnswer(false)">${notPlaying ? 'Não vou' : 'Não fico'}</button>
       </div></div>`;
   }
   return `<div class="me-chur"><div class="me-chur-st">
-    <span>${ic('grill')} ${ans ? 'Você fica para o churrasco' : 'Você não fica para o churrasco'}</span>
-    <button type="button" onclick="meChurChange(${!ans})">${ans ? 'Não vou ficar' : 'Vou ficar'}</button>
+    <span>${ic('grill')} ${ans ? (notPlaying ? 'Você vai no churrasco' : 'Você fica para o churrasco') : (notPlaying ? 'Você não vai no churrasco' : 'Você não fica para o churrasco')}</span>
+    <button type="button" onclick="meChurChange(${!ans})">${ans ? (notPlaying ? 'Não vou' : 'Não vou ficar') : (notPlaying ? 'Vou no churrasco' : 'Vou ficar')}</button>
   </div></div>`;
 }
 function renderMeCard(){
@@ -3138,6 +3138,7 @@ function renderMeCard(){
       <div class="me-done"><div class="ico">✕</div><div>
         <div class="t1">${awayActive(p) && p.awayAuto ? `${p.name}, você está como ${awayLabel(p,false).toLowerCase()}` : `${p.name}, você marcou que não vai`}</div>
         <div class="t2">${jogo} · ${conf} de ${GAME_SLOTS} vagas</div></div></div>
+      ${meChurBlock(p, true)}
       <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista atualizada no grupo</button>
       <button type="button" class="me-undo" onclick="meAnswer(true)">${awayActive(p) && p.awayAuto ? 'Já pode jogar? Vou jogar' : 'Mudou de ideia? Vou jogar'}</button>
     </div>`;
@@ -6325,7 +6326,8 @@ function buildConfirmationMessage(vagas, incluirPendentes = isGameDay()){
   // Churrasco do dia do jogo (se houver): quem fica
   const churJogo = churGameEvent();
   if(churJogo){
-    const ficam = churJogo.participants.map(x => x.name).sort((a,b)=>a.localeCompare(b));
+    const naoJoga = new Set(players.filter(x => x.declined).map(x => churNameKey(x.name)));
+    const ficam = churJogo.participants.map(x => x.name + (naoJoga.has(churNameKey(x.name)) ? ' (só churrasco)' : '')).sort((a,b)=>a.localeCompare(b));
     msg += `\n🍖 *Churrasco depois do jogo*${churJogo.desc ? ' — '+churJogo.desc : ''}\n`;
     msg += ficam.length ? `Vão ficar (${ficam.length}): ${ficam.join(', ')}\n` : `Ninguém confirmou ainda — responda no app!\n`;
   }
