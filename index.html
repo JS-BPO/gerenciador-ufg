@@ -1867,6 +1867,12 @@ body { max-width:100%; overflow-x:clip; }
    além de sortear e enviar para WhatsApp — sem restrições de elenco. */
 
 
+#upd-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#10243a;border:1px solid rgba(77,163,255,.6);color:#e8eef7;font-size:13px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;max-width:560px;margin:0 auto}
+#upd-banner .upd-ic{font-size:20px;color:#7dbbff;flex:0 0 auto}
+#upd-banner .upd-t{flex:1;min-width:0}
+#upd-banner .upd-t b{display:block;font-weight:700}
+#upd-banner .upd-t small{color:#a9c3e0;font-size:12px}
+#upd-banner button{flex:0 0 auto;background:#4da3ff;color:#0b2540;border:0;border-radius:8px;padding:9px 13px;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -7438,5 +7444,41 @@ function showApp(){
 
 </script>
 
+<script>
+// ─── AVISO DE NOVA VERSÃO ─────────────────────────────────────
+// Compara o código desta tela com o que está publicado no GitHub. Se mudou,
+// mostra a faixa "Nova versão disponível" e atualiza com 1 toque.
+(function(){
+  const hash = t => { let x = 5381; for(let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x; };
+  const codeOf = doc => hash([...doc.querySelectorAll('script:not([src])')].map(s => s.textContent).join('\n'));
+  let mine = null; try{ mine = codeOf(document); }catch(e){}
+  if(/[?&]v=\d+/.test(location.search)){ try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){} }
+  let shown = false, busy = false;
+  async function check(){
+    if(shown || busy || mine === null || location.protocol === 'file:') return;
+    busy = true;
+    try{
+      const r = await fetch(location.pathname + '?vcheck=' + Date.now(), { cache: 'no-store' });
+      if(!r.ok) return;
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      if(!doc.querySelector('script:not([src])')) return;
+      if(codeOf(doc) !== mine) show();
+    }catch(e){} finally{ busy = false; }
+  }
+  function show(){
+    shown = true;
+    const b = document.createElement('div');
+    b.id = 'upd-banner';
+    b.innerHTML = '<span class="upd-ic">⟳</span><div class="upd-t"><b>Nova versão do app disponível</b><small>Toque para atualizar e ver as novidades</small></div><button type="button" onclick="appUpdateNow()">Atualizar</button>';
+    b.onclick = e => { if(e.target.tagName !== 'BUTTON') appUpdateNow(); };
+    document.body.appendChild(b);
+  }
+  window.appUpdateNow = function(){ location.replace(location.pathname + '?v=' + Date.now() + location.hash); };
+  window.appCheckUpdate = check;
+  setTimeout(check, 8000);
+  setInterval(check, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') check(); });
+})();
+</script>
 </body>
 </html>
