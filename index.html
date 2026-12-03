@@ -343,6 +343,8 @@ main {
 .presence-item.owes.soon{border-color:rgba(255,140,40,.7);background:rgba(255,140,40,.10)}
 .presence-item.owes.soon .presence-name{color:#FFD3AE}
 .presence-fee.soon{color:#FF8C28}
+.presence-chur{display:flex;color:var(--gold)}
+.presence-chur .ic{width:15px;height:15px;stroke-width:2}
 .presence-fee{color:var(--red);display:flex}
 .presence-fee .ic{width:15px;height:15px;stroke-width:2.2}
 .presence-check .ic{width:11px;height:11px;stroke-width:3.4}
@@ -3197,6 +3199,7 @@ function renderPresence(){
       <div class="presence-check">${p.present?ic('check'):p.declined?ic('x'):''}</div>
       <div class="presence-txt"><span class="presence-name">${p.name}</span>${sub?`<span class="presence-sub">${sub}</span>`:''}</div>
       <span class="presence-icons">
+        ${churStays(p)?`<span class="presence-chur" title="Fica para o churrasco">${ic('grill')}</span>`:''}
         ${owes?`<span class="presence-fee ${late?'late':'soon'}" title="${late?'Mensalidade vencida':'Mensalidade a vencer'}">${ic('alert')}</span>`:''}
         ${claimed?`<span class="presence-fee claimed" title="Avisou que pagou — aguardando confirmação">${ic('clock')}</span>`:''}
         ${can?`<span class="presence-decline-btn" title="Não vai jogar" onclick="event.stopPropagation();toggleDeclined(${p.id})">${ic('x')}</span>`:''}
@@ -5798,6 +5801,8 @@ function churGameEvent(){
   return (churData.list || []).find(c => c.date === k) || null;
 }
 function churNameKey(n){ return String(n||'').trim().toLowerCase(); }
+// Confirmou que fica para o churrasco do dia do jogo?
+function churStays(p){ try{ return churMyAnswer(p) === true; }catch(e){ return false; } }
 // true = fica · false = não fica · null = não respondeu
 function churMyAnswer(p, chur = churGameEvent()){
   if(!chur || !p) return null;
@@ -6301,7 +6306,7 @@ function buildConfirmationMessage(vagas, incluirPendentes = isGameDay()){
   const outros = [...gks.slice(2), ...rest].sort((a,b)=>a.name.localeCompare(b.name));     // demais confirmados (inclui goleiro extra, se houver), ordenados alfabeticamente
 
   // Quem marcou "não vai jogar" na tela de presença
-  const declinados = players.filter(p=>p.declined).map(p=>p.name+(p.isGuest?' 🤝':'')+(awayActive(p)?` (${awayLabel(p,false).toLowerCase()})`:'')).sort((a,b)=>a.localeCompare(b));
+  const declinados = players.filter(p=>p.declined).map(p=>p.name+(p.isGuest?' 🤝':'')+(awayActive(p)?` (${awayLabel(p,false).toLowerCase()})`:'')+(churStays(p)?' 🍖':'')).sort((a,b)=>a.localeCompare(b));
 
   // Quem ainda não respondeu (nem confirmou presença, nem recusou)
   const pendentes = players.filter(p=>!p.present && !p.declined && !p.isGuest).map(p=>p.name).sort((a,b)=>a.localeCompare(b));
@@ -6315,7 +6320,7 @@ function buildConfirmationMessage(vagas, incluirPendentes = isGameDay()){
   for(let i=1;i<=vagas;i++){
     // Vagas 1-2: só preenche se houver goleiro confirmado; nunca usa jogador de linha
     const p = i<=2 ? gksReservados[i-1] : outros[i-3];
-    msg += `${i<=2?'🥅 ':''}${String(i).padStart(2,'0')} - ${p?p.name+(p.isGuest?' 🤝':''):''}\n`;
+    msg += `${i<=2?'🥅 ':''}${String(i).padStart(2,'0')} - ${p?p.name+(p.isGuest?' 🤝':'')+(churStays(p)?' 🍖':''):''}\n`;
   }
 
   msg += `\n❌ *Não vai*\n`;
