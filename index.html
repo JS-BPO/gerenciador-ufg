@@ -2745,6 +2745,7 @@ function listAutoReset(arr){
     } else if(p.markFor){ delete p.markFor; changed = true; }
     if(p.awayOk && p.awayOk < k){ delete p.awayOk; changed = true; }
     if(p.awayAuto && p.awayAuto < k){ delete p.awayAuto; changed = true; }
+    if(p.churStay && p.churStay.date < k){ delete p.churStay; changed = true; }
     if(awayActive(p, k) && !p.present && !p.declined && p.awayOk !== k){
       p.declined = true; p.markFor = k; p.awayAuto = k; changed = true;
     }
@@ -4158,7 +4159,11 @@ const FEE_DUE_KEY = 'ufg_fee_due_v1';
 let feeDueDay = (() => { try{ const v = parseInt(localStorage.getItem(FEE_DUE_KEY)); return v > 0 ? v : 5; }catch(e){ return 5; } })();
 function noticesState(){
   try{ if(finIsAdmin() && finData) feeDueDay = finData.feeDueDay || 0; }catch(e){}
-  return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null, feeDue: feeDueDay || 0 };
+  let chur = null;
+  try{ if(finIsAdmin()){ const k = listCycleKey(); const c = ((churData && churData.list) || []).find(x => x.date === k);
+    if(c) chur = { id: c.id, date: c.date, desc: c.desc || '', names: (c.participants || []).map(x => x.name), out: c.out || [] }; }
+    else chur = churNotice || null; }catch(e){}
+  return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null, feeDue: feeDueDay || 0, chur };
 }
 // Mensalidade vencida: passou do dia do vencimento, ou ainda deve mês anterior
 function feeLate(p){
@@ -4191,6 +4196,11 @@ function noticesApply(n){
   }
   window.__ufgNoticesSeen = true;
   const st = { cancel: n.cancel || null, extras: Array.isArray(n.extras) ? n.extras : [], time: (typeof n.time === 'string' && n.time) ? n.time : null, gameDay: n.gameDay || null, feeDue: ('feeDue' in n) ? (n.feeDue || 0) : feeDueDay };
+  st.chur = n.chur || null;
+  if(!finIsAdmin() && JSON.stringify(st.chur) !== JSON.stringify(churNotice)){
+    churNotice = st.chur; try{ localStorage.setItem(CHUR_NOTICE_KEY, JSON.stringify(churNotice)); }catch(e){}
+    try{ renderMeCard(); }catch(e){}
+  }
   if(!finIsAdmin() && st.feeDue !== feeDueDay){ feeDueDay = st.feeDue; try{ localStorage.setItem(FEE_DUE_KEY, String(feeDueDay)); }catch(e){} }
   if(JSON.stringify(st.gameDay) !== JSON.stringify(gameDayOverride)){
     gameDayOverride = st.gameDay;
@@ -5785,6 +5795,7 @@ function churLoad(){ try{ const r=localStorage.getItem(CHUR_KEY); if(r) return J
 function churSave(d){
   localStorage.setItem(CHUR_KEY, JSON.stringify(d));
   fbPush('churrasco', d);
+  try{ noticesPush(); }catch(e){}
 }
 function churInit(){ return churLoad() || churDefaultData(); }
 
@@ -5802,9 +5813,44 @@ function churFind(id){ return churData.list.find(c => c.id === id); }
 // ─── CHURRASCO DO DIA DO JOGO (integra com a Lista de Confirmação) ───
 // Um churrasco criado com a data do próximo jogo vira o "churrasco do jogo":
 // o jogador responde no cartão se fica, e a lista do WhatsApp mostra quem fica.
+// Churrasco do jogo também chega pelos avisos do doc "players" (o doc "churrasco"
+// pode estar bloqueado para os jogadores). Resposta de cada um: p.churStay = {date, stay}.
+const CHUR_NOTICE_KEY = 'ufg_chur_notice_v1';
+let churNotice = (() => { try{ return JSON.parse(localStorage.getItem(CHUR_NOTICE_KEY) || 'null'); }catch(e){ return null; } })();
 function churGameEvent(){
   let k; try{ k = listCycleKey(); }catch(e){ return null; }
-  return (churData.list || []).find(c => c.date === k) || null;
+  const own = ((churData && churData.list) || []).find(c => c.date === k);
+  if(own) return own;
+  if(churNotice && churNotice.date === k){
+    return { id: churNotice.id, date: k, desc: churNotice.desc || '', _notice: true,
+             participants: (churNotice.names || []).map((n, i) => ({ id: i + 1, name: n, paid: false })), out: churNotice.out || [] };
+  }
+  return null;
+}
+// Quem fica: lista do churrasco + respostas dos jogadores no app
+function churGoingNames(chur){
+  if(!chur) return [];
+  const m = new Map();
+  (chur.participants || []).forEach(x => m.set(churNameKey(x.name), x.name));
+  players.forEach(p => { const a = p.churStay; if(a && a.date === chur.date){ const k = churNameKey(p.name); if(a.stay) m.set(k, p.name); else m.delete(k); } });
+  return [...m.values()];
+}
+// Admin: leva as respostas dos jogadores para a lista do churrasco (aba Churrasco)
+function churSyncAnswers(){
+  if(!finIsAdmin()) return;
+  let k; try{ k = listCycleKey(); }catch(e){ return; }
+  const chur = ((churData && churData.list) || []).find(c => c.date === k); if(!chur) return;
+  let changed = false;
+  chur.participants = chur.participants || []; chur.out = chur.out || [];
+  players.forEach(p => {
+    const a = p.churStay; if(!a || a.date !== chur.date) return;
+    const key = churNameKey(p.name);
+    const part = chur.participants.find(x => churNameKey(x.name) === key);
+    if(a.stay && !part){ if(!chur.partNextId) chur.partNextId = Math.max(0, ...chur.participants.map(x => x.id || 0)) + 1;
+      chur.participants.push({ id: chur.partNextId++, name: p.name, paid: false }); chur.out = chur.out.filter(n => n !== key); changed = true; }
+    if(!a.stay && part && !part.paid){ chur.participants = chur.participants.filter(x => x !== part); if(!chur.out.includes(key)) chur.out.push(key); changed = true; }
+  });
+  if(changed){ churSave(churData); try{ renderChur(); }catch(e){} }
 }
 function churNameKey(n){ return String(n||'').trim().toLowerCase(); }
 // Confirmou que fica para o churrasco do dia do jogo?
@@ -5812,6 +5858,7 @@ function churStays(p){ try{ return churMyAnswer(p) === true; }catch(e){ return f
 // true = fica · false = não fica · null = não respondeu
 function churMyAnswer(p, chur = churGameEvent()){
   if(!chur || !p) return null;
+  if(p.churStay && p.churStay.date === chur.date) return !!p.churStay.stay;
   const k = churNameKey(p.name);
   if(chur.participants.some(x => churNameKey(x.name) === k)) return true;
   if((chur.out || []).includes(k)) return false;
@@ -5829,9 +5876,16 @@ function churSetStay(chur, p, stay){
     chur.out.push(k);
   }
   localStorage.setItem(CHUR_KEY, JSON.stringify(churData));
-  // Na nuvem, mexe só na resposta desta pessoa (não apaga a dos outros)
-  if(typeof fbChurStay === 'function' && fbDB && fbAuth && fbAuth.currentUser) fbChurStay(chur.id, p.name, stay);
-  else churSave(churData);
+  // A resposta vai junto com a presença da pessoa (doc players), que todo mundo grava
+  p.churStay = { date: chur.date, stay: !!stay };
+  localStorage.setItem(KEY, JSON.stringify(players));
+  if(typeof fbPushPresence === 'function' && fbDB && fbAuth && fbAuth.currentUser)
+    fbPushPresence(p.id, { present: !!p.present, declined: !!p.declined, churStay: p.churStay });
+  // Admin também atualiza a lista do churrasco
+  if(finIsAdmin() && !chur._notice){
+    if(typeof fbChurStay === 'function' && fbDB && fbAuth && fbAuth.currentUser) fbChurStay(chur.id, p.name, stay);
+    else churSave(churData);
+  }
   return true;
 }
 function churLocalToday(){
@@ -6338,7 +6392,7 @@ function buildConfirmationMessage(vagas, incluirPendentes = isGameDay()){
   const churJogo = churGameEvent();
   if(churJogo){
     const naoJoga = new Set(players.filter(x => x.declined).map(x => churNameKey(x.name)));
-    const ficam = churJogo.participants.map(x => x.name + (naoJoga.has(churNameKey(x.name)) ? ' (só churrasco)' : '')).sort((a,b)=>a.localeCompare(b));
+    const ficam = churGoingNames(churJogo).map(n => n + (naoJoga.has(churNameKey(n)) ? ' (só churrasco)' : '')).sort((a,b)=>a.localeCompare(b));
     msg += `\n🍖 *Churrasco depois do jogo*${churJogo.desc ? ' — '+churJogo.desc : ''}\n`;
     msg += ficam.length ? `Vão ficar (${ficam.length}): ${ficam.join(', ')}\n` : `Ninguém confirmou ainda — responda no app!\n`;
   }
@@ -6842,6 +6896,7 @@ function fbPushPresence(id, fields){
     cp.present  = !!fields.present;
     cp.declined = !!fields.declined;
     if('away' in fields){ if(fields.away) cp.away = fields.away; else delete cp.away; }
+    if('churStay' in fields){ if(fields.churStay) cp.churStay = fields.churStay; else delete cp.churStay; }
     if('awayOk' in fields){ if(fields.awayOk) cp.awayOk = fields.awayOk; else delete cp.awayOk; }
     if('awayAuto' in fields){ if(fields.awayAuto) cp.awayAuto = fields.awayAuto; else delete cp.awayAuto; }
     listAutoReset(arr); // carimba o ciclo do jogo na marcação nova
@@ -6900,6 +6955,7 @@ function fbPushPlayers(local, overridePresence){
         if(c.markFor) p.markFor = c.markFor; else delete p.markFor;
         if(c.awayOk) p.awayOk = c.awayOk; else delete p.awayOk;
         if(c.awayAuto) p.awayAuto = c.awayAuto; else delete p.awayAuto;
+        if(c.churStay) p.churStay = c.churStay; else delete p.churStay;
       });
     }
     // "Já paguei" é sempre o da nuvem (quem escreve é o próprio jogador)
@@ -7005,6 +7061,7 @@ function fbStartSync(){
     if(listAutoReset(players)){ save(players); try{ clearDraw(); }catch(e){} }
     localStorage.setItem(KEY, JSON.stringify(players));
     renderPresence(); renderRoster();
+    try{ churSyncAnswers(); }catch(e){}
     finAfterRosterChange(); // admin: propaga renomeações/novos jogadores ao Financeiro
     setSyncStatus('synced');
   }, err => { console.warn('Firestore sync (players):', err.message); setSyncStatus('error'); });
