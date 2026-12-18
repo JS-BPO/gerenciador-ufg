@@ -2062,7 +2062,7 @@ body { max-width:100%; overflow-x:clip; }
 
     <div class="section-label">Sorteio</div>
 
-    <div class="draw-row admin-only">
+    <div class="draw-row">
       <span class="draw-label">Times:</span>
       <select class="sel-small" id="num-teams" onchange="_numTeamsManual=true;drawHint()">
         <option value="2">2 Times</option>
@@ -2075,10 +2075,10 @@ body { max-width:100%; overflow-x:clip; }
       <button class="btn btn-ghost" id="btn-clear-draw" style="display:none" onclick="clearDrawManual()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> Limpar sorteio</button>
     </div>
 
-    <div class="draw-hint admin-only" id="draw-hint"></div>
+    <div class="draw-hint" id="draw-hint"></div>
     <div id="teams-result"></div>
 
-    <div id="wa-area" class="admin-only" style="display:none;margin-top:10px;">
+    <div id="wa-area" style="display:none;margin-top:10px;">
       <button class="btn btn-full wa-btn" onclick="copyWA()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg> Enviar times no WhatsApp</button>
     </div>
 
@@ -3474,7 +3474,7 @@ function clearDraw(){ try{ renderDrawArea(); }catch(e){ console.warn(e); } }
 function clearDrawManual(){
   haptic();
   finConfirm('Limpar o sorteio?', 'Os times somem para todo mundo. A lista de presença continua igual.', () => {
-    drawShared = { key: listCycleKey(), at: Date.now(), cleared: true, teams: [] }; drawSaveLocal(); try{ noticesPush(); }catch(e){}
+    drawShared = { key: listCycleKey(), at: Date.now(), by: drawWho(), cleared: true, teams: [] }; drawSaveLocal(); drawPublish();
     renderDrawArea(); toast('🗑 Sorteio limpo. Presença mantida.');
   }, null, 'Limpar');
 }
@@ -3501,7 +3501,11 @@ function clearDrawManual(){
      sorteios consecutivos, mantendo diferença de score ≤ 1.
   7. Ordem interna embaralhada — GK sempre no topo.
 */
-function drawTeams(){
+function drawTeams(force){
+  if(!force && !presIsAdmin() && drawValid()){
+    finConfirm('Sortear de novo?', `Os times já foram sorteados${drawShared.by ? ' por ' + drawShared.by : ''}. Um novo sorteio troca os times para todo mundo.`, () => drawTeams(true), null, 'Sortear de novo');
+    return;
+  }
   haptic();
   const present = players.filter(p => p.present);
   const n = parseInt(document.getElementById('num-teams').value);
@@ -3628,9 +3632,9 @@ function drawTeams(){
     team.players = [...teamGKs, ...teamField];
   });
 
-  drawShared = { key: listCycleKey(), at: Date.now(), teams: teams.map(t => t.players.map(p => p.id)) };
+  drawShared = { key: listCycleKey(), at: Date.now(), by: drawWho(), teams: teams.map(t => t.players.map(p => p.id)) };
   drawSaveLocal();
-  try{ noticesPush(); }catch(e){}
+  drawPublish();
   _drawSel = null;
   renderDrawArea();
   const semGol = teams.map((t, i) => t.players.some(p => p.isGK) ? null : (TEAM_DEFS[i] || TEAM_DEFS[0]).label).filter(Boolean);
@@ -3638,6 +3642,25 @@ function drawTeams(){
 }
 
 // ─── SORTEIO SALVO / COMPARTILHADO ──────────────────────────
+function drawWho(){ if(presIsAdmin()) return 'admin'; const me = (typeof meGet === 'function') ? meGet() : null; return me ? me.name : 'jogador'; }
+function drawPublish(){
+  if(presIsAdmin()){ try{ noticesPush(); }catch(e){} return; }
+  // Jogador (admin ausente): grava só o sorteio dentro do aviso do grupo, sem mexer no resto
+  if(typeof fbDB === 'undefined' || !fbDB || !fbAuth || !fbAuth.currentUser || !window.__ufgPlayersReady){ toast('📶 Sem conexão: o sorteio ficou só neste celular.'); return; }
+  const ref = fbDB.collection('ufg').doc('players'); const mine = JSON.parse(JSON.stringify(drawShared));
+  setSyncStatus('syncing');
+  fbDB.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const d = snap.exists ? snap.data() : {};
+    const notices = Object.assign({}, d.notices || {});
+    if(notices.draw && (notices.draw.at || 0) > (mine.at || 0)) return false; // alguém sorteou depois
+    notices.draw = mine;
+    const ts = Date.now(); _fbLastWriteTs.players = ts;
+    tx.set(ref, Object.assign({}, d, { notices, updatedAt: ts }));
+    return true;
+  }).then(ok => { setSyncStatus('synced'); if(ok === false) toast('ℹ️ Alguém sorteou logo antes: mostrando os times mais novos.'); })
+    .catch(err => { console.warn('Firestore (sorteio):', err.message); setSyncStatus('error'); toast('⚠️ Não salvou o sorteio na nuvem. Confira a internet.'); });
+}
 const DRAW_LS = 'ufg_draw_v1';
 let drawShared = (() => { try{ return JSON.parse(localStorage.getItem(DRAW_LS) || 'null'); }catch(e){ return null; } })();
 let _drawSel = null, _numTeamsManual = false;
@@ -3675,16 +3698,16 @@ function renderDrawArea(){
   show('btn-draw', !has); show('btn-redraw', has); show('btn-clear-draw', has); show('wa-area', has);
   drawHint();
   const res = document.getElementById('teams-result'); if(!res) return;
-  if(!has){ res.innerHTML = admin ? '' : '<div class="draw-empty">Os times aparecem aqui quando o admin sortear.</div>'; return; }
+  if(!has){ res.innerHTML = ''; return; }
   // O que mudou na lista depois do sorteio
   const inTeams = new Set(drawShared.teams.flat());
   const entrou = players.filter(p => p.present && !inTeams.has(p.id)).map(p => p.name);
   const saiu = teams.flatMap(t => t.players).filter(p => !p.present).map(p => p.name);
-  const warn = (entrou.length || saiu.length) ? `<div class="draw-warn">${ic('alert')}<div>Lista mudou depois do sorteio${entrou.length ? ` · entrou: <b>${finEsc(entrou.join(', '))}</b>` : ''}${saiu.length ? ` · saiu: <b>${finEsc(saiu.join(', '))}</b>` : ''}</div>${admin ? '<button type="button" onclick="drawTeams()">Sortear de novo</button>' : ''}</div>` : '';
+  const warn = (entrou.length || saiu.length) ? `<div class="draw-warn">${ic('alert')}<div>Lista mudou depois do sorteio${entrou.length ? ` · entrou: <b>${finEsc(entrou.join(', '))}</b>` : ''}${saiu.length ? ` · saiu: <b>${finEsc(saiu.join(', '))}</b>` : ''}</div><button type="button" onclick="drawTeams(true)">Sortear de novo</button></div>` : '';
   const me = (typeof meGet === 'function') ? meGet() : null;
   const cards = teams.map((team, i) => {
     const d = TEAM_DEFS[i] || TEAM_DEFS[0];
-    const rows = team.players.map(p => `<div class="team-player ${p.present ? '' : 'out'} ${_drawSel === p.id ? 'sel' : ''} ${me && me.id === p.id ? 'me' : ''}" ${admin ? `onclick="drawTap(${p.id})"` : ''}>${p.isGK ? '<span class="team-gk">GOL</span>' : ''}<span>${finEsc(p.name)}</span>${churStays(p) ? `<span class="team-chur">${ic('grill')}</span>` : ''}</div>`).join('');
+    const rows = team.players.map(p => `<div class="team-player ${p.present ? '' : 'out'} ${_drawSel === p.id ? 'sel' : ''} ${me && me.id === p.id ? 'me' : ''}" onclick="drawTap(${p.id})">${p.isGK ? '<span class="team-gk">GOL</span>' : ''}<span>${finEsc(p.name)}</span>${churStays(p) ? `<span class="team-chur">${ic('grill')}</span>` : ''}</div>`).join('');
     const gk = team.players.some(p => p.isGK);
     return `<div class="team-card" style="border-color:${d.dot}55">
       <div class="team-header" style="background:${d.bg};color:${d.text}">
@@ -3693,18 +3716,19 @@ function renderDrawArea(){
       <div class="team-body">${gk ? '' : '<div class="team-nogk">sem goleiro</div>'}${rows}</div>
     </div>`;
   }).join('');
-  res.innerHTML = warn + `<div class="teams-grid">${cards}</div>` + (admin ? '<div class="draw-tip">Toque em um jogador e depois em outro de outro time para trocar.</div>' : '');
+  let quando = ''; try{ quando = new Date(drawShared.at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
+  res.innerHTML = warn + `<div class="teams-grid">${cards}</div>` + `<div class="draw-tip">Sorteado${drawShared.by ? ' por <b>' + finEsc(drawShared.by) + '</b>' : ''}${quando ? ' às ' + quando : ''} · toque em um jogador e depois em outro de outro time para trocar.</div>`;
 }
 function drawTap(id){
-  if(!presIsAdmin() || !drawValid()) return;
+  if(!drawValid()) return;
   haptic();
   if(_drawSel === null || _drawSel === id){ _drawSel = (_drawSel === id) ? null : id; renderDrawArea(); return; }
   const ti = drawShared.teams.findIndex(t => t.includes(_drawSel)), tj = drawShared.teams.findIndex(t => t.includes(id));
   if(ti < 0 || tj < 0 || ti === tj){ _drawSel = id; renderDrawArea(); return; }
   const a = drawShared.teams[ti].indexOf(_drawSel), b = drawShared.teams[tj].indexOf(id);
   drawShared.teams[ti][a] = id; drawShared.teams[tj][b] = _drawSel;
-  _drawSel = null; drawShared.at = Date.now(); drawSaveLocal();
-  try{ noticesPush(); }catch(e){}
+  _drawSel = null; drawShared.at = Date.now(); drawShared.by = drawWho(); drawSaveLocal();
+  drawPublish();
   renderDrawArea(); toast('🔄 Jogadores trocados');
 }
 function meTeamHtml(p){
