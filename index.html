@@ -259,12 +259,36 @@ header::after {
 .set-lbl{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:6px}
 .set-pix{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-top:10px;padding-top:9px;border-top:1px solid var(--border)}
 .set-pix b{color:var(--white);font-weight:700}
+.set-pix-edit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px}
+.set-pix-edit input{width:100%;min-width:0;box-sizing:border-box}
 .set-cancel{padding:6px}.set-cancel .game-cancel-btn{margin:0}
 .set-box .fin-backup-hint{margin-bottom:8px}
 .set-out{width:100%;margin-top:16px;padding:11px;border-radius:10px;border:1px solid rgba(224,82,82,.4);background:rgba(224,82,82,.06);color:var(--red);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .vagas-when-ro{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
 .vagas-when-ro b{color:var(--white)}
 
+.me-fresh{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;color:var(--muted);margin:6px 0 2px}
+.me-fresh .ic{width:12px;height:12px}
+.me-fresh.old{color:#E8A33A}
+.me-fresh button{border:1px solid rgba(232,163,58,.5);background:transparent;color:#E8A33A;border-radius:7px;padding:3px 8px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.draw-hint{font-size:11px;color:var(--muted);margin:-4px 2px 8px}
+.draw-hint .warn{color:#E8A33A}
+.draw-empty{font-size:12px;color:var(--muted);text-align:center;padding:14px;border:1px dashed var(--border);border-radius:10px}
+.draw-warn{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#E8A33A;background:rgba(232,163,58,.08);border:1px solid rgba(232,163,58,.35);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.draw-warn .ic{width:15px;height:15px;flex:none}
+.draw-warn>div{flex:1}
+.draw-warn button{flex:none;border:0;border-radius:8px;background:var(--gold);color:#000;font:inherit;font-size:11px;font-weight:800;padding:6px 9px;cursor:pointer}
+.team-meta{margin-left:auto;font-size:10px;font-weight:800;opacity:.8;letter-spacing:0}
+.team-player.out{opacity:.45;text-decoration:line-through}
+.team-player.sel{outline:2px solid var(--gold);outline-offset:-2px;border-radius:6px;background:rgba(212,175,55,.1)}
+.team-player.me{color:var(--gold);font-weight:800}
+.team-player[onclick]{cursor:pointer}
+.team-chur{margin-left:auto;color:var(--gold);display:inline-flex}.team-chur .ic{width:12px;height:12px}
+.team-nogk{font-size:10px;color:#E8A33A;font-weight:700;padding:4px 0 2px}
+.draw-tip{font-size:10.5px;color:var(--muted);text-align:center;margin-top:6px}
+.me-team{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12.5px}
+.me-team .team-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.me-team small{flex-basis:100%;font-size:10.5px;color:var(--muted)}
 /* ─── MAIN ───────────────────────────────────────────────── */
 main {
   max-width:700px;
@@ -2033,14 +2057,14 @@ body { max-width:100%; overflow-x:clip; }
     <div class="presence-grid" id="presence-list"></div>
 
     <div id="confirm-list-area" style="margin-top:10px;">
-      <button class="btn btn-full wa-btn" onclick="sendConfirmationList()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg> Enviar lista de confirmação no WhatsApp</button>
+      <button class="btn btn-full wa-btn admin-only" onclick="sendConfirmationList()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg> Enviar lista de confirmação no WhatsApp</button>
     </div>
 
     <div class="section-label">Sorteio</div>
 
-    <div class="draw-row">
+    <div class="draw-row admin-only">
       <span class="draw-label">Times:</span>
-      <select class="sel-small" id="num-teams">
+      <select class="sel-small" id="num-teams" onchange="_numTeamsManual=true;drawHint()">
         <option value="2">2 Times</option>
         <option value="3">3 Times</option>
         <option value="4">4 Times</option>
@@ -2051,9 +2075,10 @@ body { max-width:100%; overflow-x:clip; }
       <button class="btn btn-ghost" id="btn-clear-draw" style="display:none" onclick="clearDrawManual()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> Limpar sorteio</button>
     </div>
 
+    <div class="draw-hint admin-only" id="draw-hint"></div>
     <div id="teams-result"></div>
 
-    <div id="wa-area" style="display:none;margin-top:10px;">
+    <div id="wa-area" class="admin-only" style="display:none;margin-top:10px;">
       <button class="btn btn-full wa-btn" onclick="copyWA()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg> Enviar times no WhatsApp</button>
     </div>
 
@@ -2515,10 +2540,14 @@ body { max-width:100%; overflow-x:clip; }
           <input id="pp-guest-fee" type="number" min="0" step="0.5" class="fin-mini-input" onchange="ppSetGuestFee(this.value)">
         </label>
       </div>
-        <div class="set-pix"><span>Chave Pix (Thiago)</span><b id="set-pix"></b></div>
+        <div class="set-lbl" style="margin-top:12px">Chave Pix</div>
+        <div class="set-pix-edit">
+          <input class="input-txt" id="set-pix-name" type="text" maxlength="20" placeholder="De quem (ex: Thiago)" onchange="pixSetFromInputs()">
+          <input class="input-txt" id="set-pix-key" type="text" maxlength="80" placeholder="Chave Pix" onchange="pixSetFromInputs()">
+        </div>
+        <div class="fin-hint" style="margin-top:5px">Aparece para o pessoal no aviso de mensalidade e nas mensagens de cobrança.</div>
       </div>
       <button type="button" class="set-row" onclick="setGoFin('people')"><span>Pessoas / mensalistas</span><em id="set-pp-count"></em></button>
-      <button type="button" class="set-row" onclick="setGoFin('recur')"><span>Lançamentos fixos</span><em id="set-rec-count"></em></button>
 
       <div class="set-grp">Dados <b>admin</b></div>
       <div class="set-box">
@@ -2756,14 +2785,15 @@ try{
 // ─── DATA ────────────────────────────────────────────────────
 const KEY='ufg_rachao_v1';
 
+// Uniforme do UFG: branco e azul. 3º e 4º times usam colete.
 const TEAM_DEFS=[
-  {label:'TIME VERDE',  dot:'#3DBE6B',bg:'rgba(61,190,107,.08)', text:'#5fe88a'},
-  {label:'TIME PRETO',  dot:'#aaa',   bg:'rgba(160,160,160,.06)',text:'#ccc'},
+  {label:'TIME BRANCO', dot:'#F2F2F2',bg:'rgba(255,255,255,.07)',text:'#ffffff'},
   {label:'TIME AZUL',   dot:'#42A5F5',bg:'rgba(66,165,245,.08)', text:'#7cc8ff'},
+  {label:'TIME VERDE',  dot:'#3DBE6B',bg:'rgba(61,190,107,.08)', text:'#5fe88a'},
   {label:'TIME LARANJA',dot:'#FF8F00',bg:'rgba(255,143,0,.08)',  text:'#ffb74d'},
 ];
 
-const WA_EM={'TIME VERDE':'🟢','TIME PRETO':'⚫','TIME AZUL':'🔵','TIME LARANJA':'🟠'};
+const WA_EM={'TIME BRANCO':'⚪','TIME AZUL':'🔵','TIME VERDE':'🟢','TIME LARANJA':'🟠'};
 
 const DEF_NAMES=['Alex','Darlan','Diego','Eduardo','Emerson','Fernando',
   'Gordinho','Guilherme','João Antonio','João Witor','Josimar','Lucas','Marcos','Tek','Thiago','Zé'];
@@ -2939,12 +2969,80 @@ function meChurChange(stay){
   toast(stay ? '🍖 Agora você fica para o churrasco. Mande a lista atualizada 📤' : '👍 Você saiu do churrasco. Mande a lista atualizada 📤');
 }
 // Abre o WhatsApp com a Lista de Confirmação atualizada (o jogador escolhe o grupo)
+// Enviar a lista pelo celular do jogador: antes de montar a mensagem, busca a lista
+// atual na nuvem. Assim nunca sai a lista velha do celular (só com o nome dele).
+let _shareBusy = false;
 function meShareList(){
-  const conf  = players.filter(x => x.present).length;
-  const vagas = Math.max(GAME_SLOTS, conf);
-  const msg   = buildConfirmationMessage(vagas);
-  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  if(_shareBusy) return;
+  _shareBusy = true;
+  const me = meGet();
+  // Abre a janela já no toque (o celular bloqueia abrir depois da espera)
+  let w = null; try{ w = window.open('', '_blank'); }catch(e){}
+  const go = msg => {
+    const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    if(w && !w.closed){ try{ w.location.href = url; }catch(e){ window.open(url, '_blank'); } }
+    else window.open(url, '_blank');
+    _shareBusy = false;
+    // Tem versão nova? Atualiza quando ele voltar para o app
+    if(window.__ufgUpdateReady) window.__ufgReloadOnReturn = true;
+  };
+  const fullMsg = () => { const conf = players.filter(x => x.present).length; return buildConfirmationMessage(Math.max(GAME_SLOTS, conf)); };
+  const shortMsg = () => {
+    const nome = me ? me.name : 'Eu';
+    const txt = me && me.present ? `✅ *${nome}* confirmou presença` : me && me.declined ? `❌ *${nome}* não vai dessa vez` : `👋 *${nome}*`;
+    return `${WA_BRAND_HEADER}\n${txt} · ${gameWeekdayName()} ${fmtGameDate(getNextGameDate())} às ${gameTime}\n\n📲 Veja a lista e confirme no app:\n${APP_URL}`;
+  };
+  toast('🔄 Atualizando a lista…');
+  playersFetchFresh(3500).then(ok => {
+    const age = Date.now() - (window.__ufgLastPlayersSnap || 0);
+    if(ok || age < 10 * 60 * 1000) go(fullMsg());
+    else { toast('📶 Sem conexão agora: foi só o seu aviso, sem a lista.'); go(shortMsg()); }
+  });
 }
+// Busca o doc de jogadores direto da nuvem e aplica (mantém a resposta deste celular)
+function playersFetchFresh(timeoutMs){
+  return new Promise(resolve => {
+    if(typeof fbDB === 'undefined' || !fbDB || !fbAuth || !fbAuth.currentUser){ resolve(false); return; }
+    let done = false; const fin = v => { if(!done){ done = true; resolve(v); } };
+    setTimeout(() => fin(false), timeoutMs || 3500);
+    const ref = fbDB.collection('ufg').doc('players');
+    let pr; try{ pr = ref.get({ source: 'server' }); }catch(e){ pr = ref.get(); }
+    pr.then(snap => {
+      if(done) return;
+      if(!snap || !snap.exists){ fin(false); return; }
+      const d = snap.data();
+      if(!Array.isArray(d.data)){ fin(false); return; }
+      try{ noticesApply(d.notices || null); }catch(e){}
+      const mine = meGet(); const mineCopy = mine ? { present: mine.present, declined: mine.declined, churStay: mine.churStay, feeClaim: mine.feeClaim } : null;
+      const fresh = JSON.parse(JSON.stringify(d.data));
+      listAutoReset(fresh);
+      if(mineCopy){ const f = fresh.find(x => x.id === mine.id); if(f){ f.present = mineCopy.present; f.declined = mineCopy.declined; if(mineCopy.churStay) f.churStay = mineCopy.churStay; } }
+      players = fresh;
+      try{ localStorage.setItem(KEY, JSON.stringify(players)); }catch(e){}
+      window.__ufgLastPlayersSnap = Date.now();
+      try{ renderPresence(); renderRoster(); }catch(e){}
+      setSyncStatus('synced');
+      fin(true);
+    }).catch(() => fin(false));
+  });
+}
+function meFreshLabel(){
+  const t = window.__ufgLastPlayersSnap;
+  if(!t) return { txt: 'Lista ainda não carregou', old: true };
+  const min = Math.floor((Date.now() - t) / 60000);
+  const txt = min < 1 ? 'Lista atualizada agora' : min < 60 ? `Lista atualizada há ${min} min` : `Lista atualizada há ${Math.floor(min / 60)} h`;
+  return { txt, old: min >= 10 };
+}
+function meFreshHtml(){
+  const f = meFreshLabel();
+  return `<div class="me-fresh ${f.old ? 'old' : ''}" id="me-fresh">${ic('refresh')}<span>${f.txt}</span>${f.old ? '<button type="button" onclick="meRefreshNow()">Atualizar</button>' : ''}</div>`;
+}
+function meRefreshNow(){
+  toast('🔄 Atualizando…');
+  playersFetchFresh(4000).then(ok => { toast(ok ? '✅ Lista atualizada' : '📶 Sem conexão. Tente de novo.'); try{ renderMeCard(); }catch(e){} });
+}
+setInterval(() => { const el = document.getElementById('me-fresh'); if(!el) return; const f = meFreshLabel();
+  if(el.classList.contains('old') !== f.old){ try{ renderMeCard(); }catch(e){} } else { const sp = el.querySelector('span'); if(sp) sp.textContent = f.txt; } }, 60000);
 function meReset(){
   const p = meGet();
   if(!p) return;
@@ -3032,9 +3130,27 @@ function renderCancelBanner(){
 // Usa o mesmo status da bolinha vermelha (p.fee, atualizado pelo admin).
 // Aparece ao abrir o app (uma vez por abertura) e fica fixo no cartão até virar "pago".
 // Para incluir a forma de pagamento (ex.: chave Pix), preencha FEE_PAY_INFO.
-const FEE_PIX_KEY   = '48991935681';
-const FEE_PIX_LABEL = 'PIX Mensalidade (Thiago)';
-const FEE_PAY_INFO  = `<div class="fee-pix"><div class="fee-pix-l">${FEE_PIX_LABEL}</div><div class="fee-pix-k">${FEE_PIX_KEY}</div><button type="button" class="fee-pix-btn" onclick="feeCopyPix(this)">Copiar chave Pix</button></div>`;
+// Chave Pix: o admin edita em ⚙️ Ajustes e ela vai para todos pelo aviso do grupo
+const PIX_KEY_LS = 'ufg_pix_v1';
+let FEE_PIX_KEY   = '48991935681';
+let FEE_PIX_NAME  = 'Thiago';
+try{ const _px = JSON.parse(localStorage.getItem(PIX_KEY_LS) || 'null'); if(_px && _px.key){ FEE_PIX_KEY = String(_px.key); FEE_PIX_NAME = String(_px.name || ''); } }catch(e){}
+let FEE_PIX_LABEL = 'PIX Mensalidade' + (FEE_PIX_NAME ? ` (${FEE_PIX_NAME})` : '');
+function pixApply(px, save){
+  if(!px || !px.key) return false;
+  const k = String(px.key).trim(), n = String(px.name || '').trim();
+  if(!k || (k === FEE_PIX_KEY && n === FEE_PIX_NAME)) return false;
+  FEE_PIX_KEY = k; FEE_PIX_NAME = n; FEE_PIX_LABEL = 'PIX Mensalidade' + (n ? ` (${n})` : '');
+  if(save !== false){ try{ localStorage.setItem(PIX_KEY_LS, JSON.stringify({ key:k, name:n })); }catch(e){} }
+  return true;
+}
+function pixSetFromInputs(){
+  if(!finIsAdmin()) return;
+  const k = document.getElementById('set-pix-key').value.trim(), n = document.getElementById('set-pix-name').value.trim();
+  if(!k){ toast('⚠️ Informe a chave Pix.'); document.getElementById('set-pix-key').value = FEE_PIX_KEY; return; }
+  if(pixApply({ key:k, name:n })){ try{ noticesPush(); }catch(e){} try{ renderMeCard(); }catch(e){} toast('✅ Chave Pix atualizada para todos'); }
+}
+function feePayInfo(){ return `<div class="fee-pix"><div class="fee-pix-l">${FEE_PIX_LABEL}</div><div class="fee-pix-k">${FEE_PIX_KEY}</div><button type="button" class="fee-pix-btn" onclick="feeCopyPix(this)">Copiar chave Pix</button></div>`; }
 function feeCopyPix(btn){
   const done = () => { if(btn){ btn.textContent = '✓ Copiada! Cole no app do banco'; btn.classList.add('ok'); } toast('✅ Chave Pix copiada!'); };
   const fallback = () => {
@@ -3148,7 +3264,7 @@ function feeAlertOpen(force){
   document.getElementById('fee-modal-d').innerHTML =
     (onlyFee ? `Oi, <b>${p.name}</b>! Sua mensalidade de <b>${feeMonthName()}</b> ainda consta como pendente.`
              : `Oi, <b>${p.name}</b>! ${items.length === 1 ? 'Consta em aberto para você:' : 'Constam em aberto para você:'}${listHtml}`) +
-    (FEE_PAY_INFO || `<br><br>Acerte com o administrador do grupo.`) +
+    (feePayInfo() || `<br><br>Acerte com o administrador do grupo.`) +
     `<button type="button" class="fee-claim-btn" onclick="feeClaimNow()">${ic('check')} Já paguei</button>` +
     `<div class="fee-note">Pagou? Toque em <b>Já paguei</b> e mande o comprovante no grupo.${items.length > 1 ? ' O botão avisa todos os itens acima. Pagou só um? Mande o comprovante e avise no grupo.' : ''} Assim que o pagamento for confirmado, este aviso some.</div>`;
   document.getElementById('fee-overlay').style.display = 'flex';
@@ -3199,8 +3315,10 @@ function renderMeCard(){
       <div class="me-done"><div class="ico">✓</div><div>
         <div class="t1">Presença confirmada, ${p.name}!</div>
         <div class="t2">${jogo} · ${conf} de ${GAME_SLOTS} vagas · ${gkLine()}</div></div></div>
+      ${meTeamHtml(p)}
       ${meChurBlock(p)}
       <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista atualizada no grupo</button>
+      ${meFreshHtml()}
       <button type="button" class="me-undo" onclick="meAnswer(false)">Mudou de ideia? Marcar "Não vou"</button>
     </div>`;
     return;
@@ -3213,6 +3331,7 @@ function renderMeCard(){
         <div class="t2">${jogo} · ${conf} de ${GAME_SLOTS} vagas · ${gkLine()}</div></div></div>
       ${meChurBlock(p, true)}
       <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista atualizada no grupo</button>
+      ${meFreshHtml()}
       <button type="button" class="me-undo" onclick="meAnswer(true)">${awayActive(p) && p.awayAuto ? 'Já pode jogar? Vou jogar' : 'Mudou de ideia? Vou jogar'}</button>
     </div>`;
     return;
@@ -3227,6 +3346,7 @@ function renderMeCard(){
     </div>
     <div class="me-bar"><i style="width:${pct}%"></i></div>
     <div class="me-meta"><span><b>${conf}</b> de ${GAME_SLOTS} vagas · ${gkLine()}</span><span>${restam ? `restam <b>${restam}</b>` : '<b>lista cheia</b>'}</span></div>
+    ${meFreshHtml()}
     <button type="button" class="me-switch" onclick="meOpen()">Não é você? Trocar</button>
   </div>`;
 }
@@ -3282,6 +3402,7 @@ function renderPresence(){
     </div>`;};
   el.innerHTML=groups.filter(g=>g.list.length).map(g=>`<div class="pres-group ${g.k}">${ic(g.i)}<b>${g.t} · ${g.list.length}</b></div>${g.list.map(item).join('')}`).join('');
   updateStats();
+  try{ renderDrawArea(); }catch(e){}
   renderMeCard();
 }
 
@@ -3343,23 +3464,19 @@ function updateStats(){
   declEl.style.display=declined?'inline-flex':'none';
 }
 
-function clearDraw(){
-  lastDraw=null;
-  document.getElementById('teams-result').innerHTML='';
-  document.getElementById('wa-area').style.display='none';
-  document.getElementById('btn-draw').style.display='inline-flex';
-  document.getElementById('btn-redraw').style.display='none';
-  document.getElementById('btn-clear-draw').style.display='none';
-  document.getElementById('confirm-list-area').style.display='block';
-}
+// O sorteio fica salvo (aviso do grupo) e vale para o jogo da semana.
+// Mudança na lista não apaga mais: só redesenha e avisa quem entrou/saiu.
+function clearDraw(){ try{ renderDrawArea(); }catch(e){ console.warn(e); } }
 
 // Limpa o sorteio manualmente (ex: sorteou só para visualizar) sem mexer
 // na lista de presença — diferente de clearDraw(), que é chamado
 // automaticamente sempre que a presença muda.
 function clearDrawManual(){
   haptic();
-  clearDraw();
-  toast('🗑 Sorteio limpo. Presença mantida.');
+  finConfirm('Limpar o sorteio?', 'Os times somem para todo mundo. A lista de presença continua igual.', () => {
+    drawShared = { key: listCycleKey(), at: Date.now(), cleared: true, teams: [] }; drawSaveLocal(); try{ noticesPush(); }catch(e){}
+    renderDrawArea(); toast('🗑 Sorteio limpo. Presença mantida.');
+  }, null, 'Limpar');
 }
 
 // ─── DRAW ─────────────────────────────────────────────────────
@@ -3408,8 +3525,7 @@ function drawTeams(){
   const gkOrder = fisherYates(Array.from({length: n}, (_, i) => i));
   fisherYates(gks).forEach((gk, i) => {
     const t = gkOrder[i % n];
-    teams[t].players.push(gk);
-    teams[t].score += gk.stars;
+    teams[t].players.push(gk);   // goleiro não entra na soma de estrelas
   });
 
   // — Agrupar campo por nível e embaralhar cada grupo —
@@ -3512,13 +3628,90 @@ function drawTeams(){
     team.players = [...teamGKs, ...teamField];
   });
 
-  lastDraw = teams;
-  renderTeams(teams);
-  document.getElementById('btn-draw').style.display = 'none';
-  document.getElementById('btn-redraw').style.display = 'inline-flex';
-  document.getElementById('btn-clear-draw').style.display = 'inline-flex';
-  document.getElementById('wa-area').style.display = 'block';
-  document.getElementById('confirm-list-area').style.display = 'none';
+  drawShared = { key: listCycleKey(), at: Date.now(), teams: teams.map(t => t.players.map(p => p.id)) };
+  drawSaveLocal();
+  try{ noticesPush(); }catch(e){}
+  _drawSel = null;
+  renderDrawArea();
+  const semGol = teams.map((t, i) => t.players.some(p => p.isGK) ? null : (TEAM_DEFS[i] || TEAM_DEFS[0]).label).filter(Boolean);
+  toast(semGol.length ? `⚠️ Sem goleiro: ${semGol.join(', ')}` : '✅ Times sorteados e salvos para todos');
+}
+
+// ─── SORTEIO SALVO / COMPARTILHADO ──────────────────────────
+const DRAW_LS = 'ufg_draw_v1';
+let drawShared = (() => { try{ return JSON.parse(localStorage.getItem(DRAW_LS) || 'null'); }catch(e){ return null; } })();
+let _drawSel = null, _numTeamsManual = false;
+function drawSaveLocal(){ try{ localStorage.setItem(DRAW_LS, JSON.stringify(drawShared)); }catch(e){} }
+function drawValid(){
+  try{ return !!(drawShared && !drawShared.cleared && Array.isArray(drawShared.teams) && drawShared.teams.length && drawShared.key === listCycleKey()); }catch(e){ return false; }
+}
+function drawForNotice(){
+  try{ return (drawShared && drawShared.key === listCycleKey()) ? drawShared : null; }catch(e){ return null; }
+}
+function drawTeamsNow(){
+  if(!drawValid()) return null;
+  return drawShared.teams.map(ids => ({ players: ids.map(id => players.find(p => p.id === id)).filter(Boolean) }));
+}
+function drawSuggestTeams(n){ return Math.max(2, Math.min(4, Math.floor(n / 6))); }
+function drawHint(){
+  const el = document.getElementById('draw-hint'); if(!el) return;
+  const conf = players.filter(p => p.present);
+  const sel = document.getElementById('num-teams');
+  const sug = drawSuggestTeams(conf.length);
+  if(sel && !_numTeamsManual && !drawValid()) sel.value = String(sug);
+  const n = parseInt(sel ? sel.value : sug) || 2;
+  const gk = conf.filter(p => p.isGK).length;
+  if(!conf.length){ el.innerHTML = ''; return; }
+  const per = Math.floor(conf.length / n), sobra = conf.length % n;
+  el.innerHTML = `${conf.length} confirmados → ${n} times de ${per}${sobra ? ` (${sobra} com +1)` : ''}` +
+    (gk < n ? ` · <b class="warn">${gk} goleiro${gk === 1 ? '' : 's'} para ${n} times</b>` : ` · ${gk} goleiros`);
+}
+function drawStars(t){ return t.players.filter(p => !p.isGK).reduce((s, p) => s + (p.stars || 1), 0); }
+function renderDrawArea(){
+  const admin = presIsAdmin();
+  const teams = drawTeamsNow();
+  const has = !!teams;
+  const show = (id, v) => { const e = document.getElementById(id); if(e) e.style.display = v ? (id === 'wa-area' ? 'block' : 'inline-flex') : 'none'; };
+  show('btn-draw', !has); show('btn-redraw', has); show('btn-clear-draw', has); show('wa-area', has);
+  drawHint();
+  const res = document.getElementById('teams-result'); if(!res) return;
+  if(!has){ res.innerHTML = admin ? '' : '<div class="draw-empty">Os times aparecem aqui quando o admin sortear.</div>'; return; }
+  // O que mudou na lista depois do sorteio
+  const inTeams = new Set(drawShared.teams.flat());
+  const entrou = players.filter(p => p.present && !inTeams.has(p.id)).map(p => p.name);
+  const saiu = teams.flatMap(t => t.players).filter(p => !p.present).map(p => p.name);
+  const warn = (entrou.length || saiu.length) ? `<div class="draw-warn">${ic('alert')}<div>Lista mudou depois do sorteio${entrou.length ? ` · entrou: <b>${finEsc(entrou.join(', '))}</b>` : ''}${saiu.length ? ` · saiu: <b>${finEsc(saiu.join(', '))}</b>` : ''}</div>${admin ? '<button type="button" onclick="drawTeams()">Sortear de novo</button>' : ''}</div>` : '';
+  const me = (typeof meGet === 'function') ? meGet() : null;
+  const cards = teams.map((team, i) => {
+    const d = TEAM_DEFS[i] || TEAM_DEFS[0];
+    const rows = team.players.map(p => `<div class="team-player ${p.present ? '' : 'out'} ${_drawSel === p.id ? 'sel' : ''} ${me && me.id === p.id ? 'me' : ''}" ${admin ? `onclick="drawTap(${p.id})"` : ''}>${p.isGK ? '<span class="team-gk">GOL</span>' : ''}<span>${finEsc(p.name)}</span>${churStays(p) ? `<span class="team-chur">${ic('grill')}</span>` : ''}</div>`).join('');
+    const gk = team.players.some(p => p.isGK);
+    return `<div class="team-card" style="border-color:${d.dot}55">
+      <div class="team-header" style="background:${d.bg};color:${d.text}">
+        <div class="team-dot" style="background:${d.dot}"></div>${d.label}<span class="team-meta">${team.players.filter(x => x.present).length} jog.${admin ? ` · nível ${drawStars(team)}` : ''}</span>
+      </div>
+      <div class="team-body">${gk ? '' : '<div class="team-nogk">sem goleiro</div>'}${rows}</div>
+    </div>`;
+  }).join('');
+  res.innerHTML = warn + `<div class="teams-grid">${cards}</div>` + (admin ? '<div class="draw-tip">Toque em um jogador e depois em outro de outro time para trocar.</div>' : '');
+}
+function drawTap(id){
+  if(!presIsAdmin() || !drawValid()) return;
+  haptic();
+  if(_drawSel === null || _drawSel === id){ _drawSel = (_drawSel === id) ? null : id; renderDrawArea(); return; }
+  const ti = drawShared.teams.findIndex(t => t.includes(_drawSel)), tj = drawShared.teams.findIndex(t => t.includes(id));
+  if(ti < 0 || tj < 0 || ti === tj){ _drawSel = id; renderDrawArea(); return; }
+  const a = drawShared.teams[ti].indexOf(_drawSel), b = drawShared.teams[tj].indexOf(id);
+  drawShared.teams[ti][a] = id; drawShared.teams[tj][b] = _drawSel;
+  _drawSel = null; drawShared.at = Date.now(); drawSaveLocal();
+  try{ noticesPush(); }catch(e){}
+  renderDrawArea(); toast('🔄 Jogadores trocados');
+}
+function meTeamHtml(p){
+  const teams = drawTeamsNow(); if(!teams || !p) return '';
+  const i = teams.findIndex(t => t.players.some(x => x.id === p.id)); if(i < 0) return '';
+  const d = TEAM_DEFS[i] || TEAM_DEFS[0];
+  return `<div class="me-team" style="border-color:${d.dot}66;background:${d.bg}"><span class="team-dot" style="background:${d.dot}"></span>Você está no <b style="color:${d.text}">${d.label}</b><small>${teams[i].players.filter(x => x.present).map(x => finEsc(x.name)).join(', ')}</small></div>`;
 }
 
 // ─── FINANCEIRO ──────────────────────────────────────────────
@@ -4236,7 +4429,7 @@ function noticesState(){
   try{ if(finIsAdmin()){ const k = listCycleKey(); const c = ((churData && churData.list) || []).find(x => x.date === k);
     if(c) chur = { id: c.id, date: c.date, desc: c.desc || '', names: (c.participants || []).map(x => x.name), out: c.out || [] }; }
     else chur = churNotice || null; }catch(e){}
-  return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null, feeDue: feeDueDay || 0, chur };
+  return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null, feeDue: feeDueDay || 0, chur, pix: { key: FEE_PIX_KEY, name: FEE_PIX_NAME }, draw: drawForNotice() };
 }
 // Mensalidade vencida: passou do dia do vencimento, ou ainda deve mês anterior
 function feeLate(p){
@@ -4270,6 +4463,15 @@ function noticesApply(n){
   window.__ufgNoticesSeen = true;
   const st = { cancel: n.cancel || null, extras: Array.isArray(n.extras) ? n.extras : [], time: (typeof n.time === 'string' && n.time) ? n.time : null, gameDay: n.gameDay || null, feeDue: ('feeDue' in n) ? (n.feeDue || 0) : feeDueDay };
   st.chur = n.chur || null;
+  st.pix = (n.pix && n.pix.key) ? { key: String(n.pix.key), name: String(n.pix.name || '') } : { key: FEE_PIX_KEY, name: FEE_PIX_NAME };
+  if(!finIsAdmin() && n.pix && pixApply(n.pix)){ try{ renderMeCard(); }catch(e){} }
+  st.draw = n.draw || null;
+  // Jogador sempre segue o aviso; admin só adota se o aviso for mais novo que o dele
+  if(JSON.stringify(st.draw) !== JSON.stringify(drawShared) &&
+     (!finIsAdmin() || !drawShared || (st.draw && (st.draw.at || 0) > (drawShared.at || 0)))){
+    drawShared = st.draw; drawSaveLocal(); try{ renderDrawArea(); renderMeCard(); }catch(e){}
+  }
+  if(finIsAdmin()) st.draw = drawForNotice();
   if(!finIsAdmin() && JSON.stringify(st.chur) !== JSON.stringify(churNotice)){
     churNotice = st.chur; try{ localStorage.setItem(CHUR_NOTICE_KEY, JSON.stringify(churNotice)); }catch(e){}
     try{ renderMeCard(); }catch(e){}
@@ -6308,8 +6510,15 @@ function renderTeams(teams){
 // ─── WHATSAPP — LISTA DE CONFIRMAÇÃO ───────────────────────────
 let _vagasModalConfirmados = 0;
 
+// Botão da lista (só admin): busca a lista na nuvem antes de abrir a janela de envio
 function sendConfirmationList(){
+  if(!(typeof finIsAdmin === 'function' && finIsAdmin())){ meShareList(); return; }
   haptic();
+  if(gameIsCancelled()){ toast('⚠️ O jogo desta semana está cancelado. Reative para enviar a lista.'); return; }
+  toast('🔄 Atualizando a lista…');
+  playersFetchFresh(3500).then(ok => { if(!ok) toast('📶 Não deu para atualizar agora: usando a lista deste aparelho.'); _sendConfirmationListOpen(); });
+}
+function _sendConfirmationListOpen(){
   if(gameIsCancelled()){ toast('⚠️ O jogo desta semana está cancelado. Reative para enviar a lista.'); return; }
   const confirmados = players.filter(p=>p.present);
 
@@ -6436,9 +6645,8 @@ function setOpen(){
       document.getElementById('fin-fee-due').value = finData.feeDueDay || '';
       document.getElementById('pp-guest-fee').value = finGuestFee();
     }catch(e){}
-    document.getElementById('set-pix').textContent = (typeof FEE_PIX_KEY !== 'undefined') ? FEE_PIX_KEY : '';
-    try{ document.getElementById('set-pp-count').textContent = (finData.people || []).length + ' pessoas'; }catch(e){}
-    try{ const n = (finData.recurrences || []).filter(r => r.status === 'active').length; document.getElementById('set-rec-count').textContent = n ? n + ' ativo' + (n === 1 ? '' : 's') : 'nenhum'; }catch(e){}
+    document.getElementById('set-pix-key').value = FEE_PIX_KEY; document.getElementById('set-pix-name').value = FEE_PIX_NAME;
+    try{ const _n = new Date(); const m = finMensalistas(_n.getFullYear(), _n.getMonth()).length; document.getElementById('set-pp-count').textContent = `${m} mensalista${m === 1 ? '' : 's'} · ${(finData.people || []).length} no cadastro`; }catch(e){}
   }
   const g = document.getElementById('gear-btn'); setSyncStatus(g ? g.dataset.sync : 'offline');
   document.getElementById('set-overlay').style.display = 'flex';
@@ -6603,23 +6811,19 @@ function buildAndSendConfirmationList(vagas, incluirPendentes = isGameDay()){
 
 // ─── WHATSAPP ─────────────────────────────────────────────────
 function copyWA(){
-  if(!lastDraw)return;
+  const teams = drawTeamsNow(); if(!teams) return;
   haptic();
-  const n=players.filter(p=>p.present).length;
-  let msg=`⚽ *RACHÃO UFG*\n👥 *${n} jogadores presentes*\n\n`;
-  lastDraw.forEach((team,i)=>{
-    const d=TEAM_DEFS[i]||TEAM_DEFS[0];
-    msg+=`*${WA_EM[d.label]||'⚽'} ${d.label}*\n`;
-    team.players.forEach(p=>{msg+=`  ${p.isGK?'🥅 ':''}${p.name}\n`;});
-    msg+='\n';
+  let msg = `${WA_BRAND_HEADER}\n🎽 *Times · ${gameWeekdayName()} ${fmtGameDate(getNextGameDate())} às ${gameTime}*\n\n`;
+  teams.forEach((team, i) => {
+    const d = TEAM_DEFS[i] || TEAM_DEFS[0];
+    const lista = team.players.filter(p => p.present);
+    msg += `${WA_EM[d.label] || '⚽'} *${d.label}* (${lista.length})\n`;
+    lista.forEach(p => { msg += `${p.isGK ? '🥅 ' : '▫️ '}${p.name}${churStays(p) ? ' 🍖' : ''}\n`; });
+    if(!lista.some(p => p.isGK)) msg += `🥅 _sem goleiro_\n`;
+    msg += '\n';
   });
-  navigator.clipboard.writeText(msg).then(()=>toast('✅ Copiado!')).catch(()=>{
-    const ta=document.createElement('textarea');
-    ta.value=msg;document.body.appendChild(ta);ta.select();
-    document.execCommand('copy');document.body.removeChild(ta);
-    toast('✅ Copiado!');
-  });
-
+  msg += `📲 Veja seu time no app:\n${APP_URL}`;
+  navigator.clipboard.writeText(msg).then(()=>toast('✅ Copiado!')).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(msg), '_blank');
 }
 
@@ -7209,6 +7413,7 @@ function fbStartSync(){
   _fbUnsubPlayers = fbDB.collection('ufg').doc('players').onSnapshot(snap => {
     if(!snap.exists){ window.__ufgPlayersReady = true; fbFlushPendingPresence(); return; }
     const d = snap.data();
+    window.__ufgLastPlayersSnap = Date.now();
     const firstLoad = !window.__ufgPlayersReady;
     window.__ufgPlayersReady = true;
     if(firstLoad) setTimeout(fbFlushPendingPresence, 0);
@@ -7684,7 +7889,7 @@ function showApp(){
     }catch(e){} finally{ busy = false; }
   }
   function show(){
-    shown = true;
+    shown = true; window.__ufgUpdateReady = true;
     const b = document.createElement('div');
     b.id = 'upd-banner';
     b.innerHTML = '<span class="upd-ic">⟳</span><div class="upd-t"><b>Nova versão do app disponível</b><small>Toque para atualizar e ver as novidades</small></div><button type="button" onclick="appUpdateNow()">Atualizar</button>';
@@ -7696,6 +7901,15 @@ function showApp(){
   setTimeout(check, 8000);
   setInterval(check, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') check(); });
+  // Volta para o app: se ficou horas fora ou já tem versão nova pendente depois de enviar a lista, recarrega sozinho
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'hidden'){ hiddenAt = Date.now(); return; }
+    const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    const modalOpen = [...document.querySelectorAll('.fin-modal-overlay')].some(o => o.style.display === 'flex');
+    if(typing || modalOpen) return;
+    if(window.__ufgReloadOnReturn || (hiddenAt && Date.now() - hiddenAt > 3 * 3600 * 1000)) setTimeout(() => appUpdateNow(), 400);
+  });
 })();
 </script>
 </body>
