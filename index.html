@@ -267,10 +267,19 @@ header::after {
 .vagas-when-ro{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
 .vagas-when-ro b{color:var(--white)}
 
-.me-fresh{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10.5px;color:var(--muted);margin:6px 0 2px}
-.me-fresh .ic{width:12px;height:12px}
-.me-fresh.old{color:#E8A33A}
-.me-fresh button{border:1px solid rgba(232,163,58,.5);background:transparent;color:#E8A33A;border-radius:7px;padding:3px 8px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.me-fresh{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;margin:8px 0 4px;padding:9px 12px;border-radius:10px;border:1.5px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);color:var(--gold);font:inherit;font-size:12.5px;cursor:pointer}
+.me-fresh .ic{width:15px;height:15px}
+.me-fresh b{font-weight:800}
+.me-fresh span{font-size:10.5px;color:var(--muted);font-weight:600}
+.me-fresh.old{border-color:#E8A33A;background:#E8A33A;color:#111;animation:freshPulse 1.6s ease-in-out infinite}
+.me-fresh.old span{color:#3a2a08}
+@keyframes freshPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,58,.5)}50%{box-shadow:0 0 0 6px rgba(232,163,58,0)}}
+.set-slots-box{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.set-slots-box small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.set-stepper{display:flex;align-items:center;gap:8px}
+.set-stepper button{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--white);font-size:18px;font-weight:800;cursor:pointer}
+.set-stepper b{min-width:28px;text-align:center;font-size:17px;color:var(--gold)}
+.vagas-when-ro small{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
 .draw-hint{font-size:11px;color:var(--muted);margin:-4px 2px 8px}
 .draw-hint .warn{color:#E8A33A}
 .draw-empty{font-size:12px;color:var(--muted);text-align:center;padding:14px;border:1px dashed var(--border);border-radius:10px}
@@ -2517,6 +2526,10 @@ body { max-width:100%; overflow-x:clip; }
       </div>
       <div class="vagas-day-hint" id="vagas-day-hint"></div>
       </div>
+      <div class="set-box set-slots-box">
+        <div><div class="set-lbl" style="margin:0">Vagas na lista</div><small>Vale para a lista de todos, toda semana</small></div>
+        <div class="set-stepper"><button type="button" onclick="slotsStep(-1)">−</button><b id="set-slots">12</b><button type="button" onclick="slotsStep(1)">+</button></div>
+      </div>
       <div class="set-box set-cancel">
 <button class="btn btn-full btn-ghost admin-only game-cancel-btn" id="game-cancel-btn" onclick="setClose();gameCancelOpen()"></button>
       </div>
@@ -2573,7 +2586,7 @@ body { max-width:100%; overflow-x:clip; }
     </div>
     <div class="fin-modal-row" style="flex-direction:column;gap:12px">
       <div class="vagas-when-ro" id="vagas-when-ro"></div>
-      <div class="fin-modal-field">
+      <div class="fin-modal-field" style="display:none">
         <label>Quantas vagas na lista?</label>
         <div class="vagas-stepper">
           <button type="button" class="vagas-step-btn" onclick="vagasModalStep(-1)">➖</button>
@@ -2889,7 +2902,19 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) listChe
 // Endereço público do app (vai no final da Lista de Confirmação do WhatsApp)
 const APP_URL = 'https://js-bpo.github.io/gerenciador-ufg/';
 // Vagas padrão do jogo (lista de confirmação e barra de vagas do cartão)
-const GAME_SLOTS = 12;
+// Vagas da lista: o admin define em ⚙️ Ajustes e vale para todos (aviso do grupo)
+const SLOTS_LS = 'ufg_slots_v1';
+let GAME_SLOTS = (() => { try{ const v = parseInt(localStorage.getItem(SLOTS_LS)); return v >= 4 && v <= 40 ? v : 12; }catch(e){ return 12; } })();
+function slotsApply(v, save){
+  v = parseInt(v); if(!(v >= 4 && v <= 40) || v === GAME_SLOTS) return false;
+  GAME_SLOTS = v; if(save !== false){ try{ localStorage.setItem(SLOTS_LS, String(v)); }catch(e){} }
+  return true;
+}
+function slotsStep(d){
+  if(!(typeof finIsAdmin === 'function' && finIsAdmin())) return;
+  const v = Math.min(40, Math.max(4, GAME_SLOTS + d));
+  if(slotsApply(v)){ document.getElementById('set-slots').textContent = GAME_SLOTS; try{ noticesPush(); }catch(e){} try{ renderMeCard(); updateStats(); }catch(e){} }
+}
 const GK_SLOTS = 2; // vagas 1-2 da lista são dos goleiros (🥅)
 function gkLine(){ const g = players.filter(x => x.present && x.isGK).length; return `${g} de ${GK_SLOTS} goleiro${GK_SLOTS===1?'':'s'}`; }
 
@@ -3035,14 +3060,20 @@ function meFreshLabel(){
 }
 function meFreshHtml(){
   const f = meFreshLabel();
-  return `<div class="me-fresh ${f.old ? 'old' : ''}" id="me-fresh">${ic('refresh')}<span>${f.txt}</span>${f.old ? '<button type="button" onclick="meRefreshNow()">Atualizar</button>' : ''}</div>`;
+  return `<button type="button" class="me-fresh ${f.old ? 'old' : ''}" id="me-fresh" onclick="meRefreshNow()">${ic('refresh')}<b>Atualizar lista</b><span>${f.old ? '⚠️ ' : ''}${f.txt.replace('Lista atualizada', 'atualizada')}</span></button>`;
 }
 function meRefreshNow(){
   toast('🔄 Atualizando…');
   playersFetchFresh(4000).then(ok => { toast(ok ? '✅ Lista atualizada' : '📶 Sem conexão. Tente de novo.'); try{ renderMeCard(); }catch(e){} });
 }
 setInterval(() => { const el = document.getElementById('me-fresh'); if(!el) return; const f = meFreshLabel();
-  if(el.classList.contains('old') !== f.old){ try{ renderMeCard(); }catch(e){} } else { const sp = el.querySelector('span'); if(sp) sp.textContent = f.txt; } }, 60000);
+  if(el.classList.contains('old') !== f.old){ try{ renderMeCard(); }catch(e){} } else { const sp = el.querySelector('span'); if(sp) sp.textContent = f.txt.replace('Lista atualizada', 'atualizada'); } }, 60000);
+// Voltou para o app (ou abriu de novo): busca a lista na hora, sem esperar o jogador tocar
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible' || !window.__ufgPlayersReady) return;
+  const age = Date.now() - (window.__ufgLastPlayersSnap || 0);
+  if(age > 60 * 1000) playersFetchFresh(4000).then(ok => { if(ok){ try{ renderMeCard(); }catch(e){} } });
+});
 function meReset(){
   const p = meGet();
   if(!p) return;
@@ -4453,7 +4484,7 @@ function noticesState(){
   try{ if(finIsAdmin()){ const k = listCycleKey(); const c = ((churData && churData.list) || []).find(x => x.date === k);
     if(c) chur = { id: c.id, date: c.date, desc: c.desc || '', names: (c.participants || []).map(x => x.name), out: c.out || [] }; }
     else chur = churNotice || null; }catch(e){}
-  return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null, feeDue: feeDueDay || 0, chur, pix: { key: FEE_PIX_KEY, name: FEE_PIX_NAME }, draw: drawForNotice() };
+  return { cancel: gameCancel || null, extras: extrasPub || [], time: gameTime || '20h', gameDay: gameDayOverride || null, feeDue: feeDueDay || 0, chur, pix: { key: FEE_PIX_KEY, name: FEE_PIX_NAME }, draw: drawForNotice(), slots: GAME_SLOTS };
 }
 // Mensalidade vencida: passou do dia do vencimento, ou ainda deve mês anterior
 function feeLate(p){
@@ -4489,6 +4520,8 @@ function noticesApply(n){
   st.chur = n.chur || null;
   st.pix = (n.pix && n.pix.key) ? { key: String(n.pix.key), name: String(n.pix.name || '') } : { key: FEE_PIX_KEY, name: FEE_PIX_NAME };
   if(!finIsAdmin() && n.pix && pixApply(n.pix)){ try{ renderMeCard(); }catch(e){} }
+  st.slots = (n.slots >= 4 && n.slots <= 40) ? n.slots : GAME_SLOTS;
+  if(!finIsAdmin() && n.slots && slotsApply(n.slots)){ try{ renderMeCard(); updateStats(); }catch(e){} }
   st.draw = n.draw || null;
   // Jogador sempre segue o aviso; admin só adota se o aviso for mais novo que o dele
   if(JSON.stringify(st.draw) !== JSON.stringify(drawShared) &&
@@ -4496,6 +4529,7 @@ function noticesApply(n){
     drawShared = st.draw; drawSaveLocal(); try{ renderDrawArea(); renderMeCard(); }catch(e){}
   }
   if(finIsAdmin()) st.draw = drawForNotice();
+  { const sl = st.slots; delete st.slots; st.slots = sl; } // mesma ordem de noticesState
   if(!finIsAdmin() && JSON.stringify(st.chur) !== JSON.stringify(churNotice)){
     churNotice = st.chur; try{ localStorage.setItem(CHUR_NOTICE_KEY, JSON.stringify(churNotice)); }catch(e){}
     try{ renderMeCard(); }catch(e){}
@@ -6553,7 +6587,7 @@ function _sendConfirmationListOpen(){
 
   _vagasModalConfirmados = confirmados.length;
 
-  document.getElementById('vagas-modal-input').value = sugestao;
+  document.getElementById('vagas-modal-input').value = sugestao; // vagas vêm de ⚙️ Ajustes
   const _ti = document.getElementById('vagas-modal-time');
   _ti.value = gameTime;
   const _adm = typeof finIsAdmin === 'function' && finIsAdmin();
@@ -6565,7 +6599,6 @@ function _sendConfirmationListOpen(){
   document.getElementById('vagas-modal-incluir-pendentes').checked = isGameDay();
   vagasModalUpdateCounter();
   document.getElementById('vagas-modal-overlay').style.display = 'flex';
-  setTimeout(()=>document.getElementById('vagas-modal-input').focus(), 50);
 }
 
 function vagasModalCancel(e){
@@ -6585,7 +6618,8 @@ function vagasModalStep(delta){
 // Dia do jogo: o admin troca só a semana atual; depois volta para a sexta sozinho
 function vagasModalSyncDay(){
   const ro = document.getElementById('vagas-when-ro');
-  if(ro){ try{ ro.innerHTML = `📅 <b>${gameWeekdayName()} ${fmtGameDate(getNextGameDate())} · ${gameTime}</b>` + ((typeof finIsAdmin === 'function' && finIsAdmin()) ? ' · muda em ⚙️ Ajustes' : ''); }catch(e){} }
+  if(ro){ try{ const conf = players.filter(p => p.present).length;
+    ro.innerHTML = `📅 <b>${gameWeekdayName()} ${fmtGameDate(getNextGameDate())} · ${gameTime}</b> · <b>${conf}</b> de ${Math.max(GAME_SLOTS, conf)} vagas` + ((typeof finIsAdmin === 'function' && finIsAdmin()) ? '<br><small>Dia, horário e vagas mudam em ⚙️ Ajustes</small>' : ''); }catch(e){} }
   const di = document.getElementById('vagas-modal-day'); if(!di) return;
   const adm = typeof finIsAdmin === 'function' && finIsAdmin();
   di.value = _isoDay(getNextGameDate());
@@ -6662,6 +6696,7 @@ function setOpen(){
   document.querySelector('#set-overlay .set-admin').style.display = admin ? '' : 'none';
   if(admin){
     try{ vagasModalSyncDay(); }catch(e){}
+    document.getElementById('set-slots').textContent = GAME_SLOTS;
     const ti = document.getElementById('vagas-modal-time'); if(ti){ ti.value = gameTime; ti.readOnly = false; ti.style.opacity = ''; }
     try{ renderCancelBanner(); }catch(e){}
     try{
