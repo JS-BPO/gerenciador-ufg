@@ -2249,6 +2249,42 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .roster-row .rr-sub{font-size:11.5px!important}
 .roster-row .rr-go{display:none}
 .roster-row .ufg-sh{width:24px;height:28px}
+
+/* "?" sempre colado no título, no mesmo desenho */
+.section-label .pres-help,.section-label .v2-q{order:1;margin-left:4px!important;width:20px!important;height:20px!important;border-radius:50%!important;border:1px solid rgba(212,175,55,.45)!important;background:rgba(212,175,55,.08)!important;color:var(--gold)!important;font-size:12px!important;font-weight:800;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.section-label .pres-help.on,.section-label.v2-help-open .v2-q{background:var(--gold)!important;color:#111!important}
+
+/* ─── V2.3 · tela inicial (proposta A) ─── */
+.me-card .me-btns{display:grid!important;grid-template-columns:1.6fr 1fr;gap:8px;margin:12px 0 0!important}
+#me-box .me-yes,#me-box .me-no{padding:13px 8px!important;font-size:19px!important}
+.me-card .me-share{margin:12px 0 0!important}
+.me-fee{display:flex!important;align-items:center;gap:8px;padding:8px 10px!important;font-size:12.5px!important;cursor:pointer}
+.me-fee span{flex:1;min-width:0}.me-fee span b{font-weight:600}
+.me-fee .ic{width:15px;height:15px;flex:none}
+.me-fee-go{flex:none;font-style:normal;font-weight:700;font-size:12px;color:#fff;border:1px solid rgba(224,82,82,.6);border-radius:7px;padding:2px 9px}
+.me-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.me-foot.c{justify-content:center}
+#me-box .v2-fresh{all:unset;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#999;cursor:pointer;padding:4px 2px}
+#me-box .v2-fresh .ic{width:13px;height:13px;color:var(--gold)}
+#me-box .v2-fresh b{color:var(--gold);font-weight:700}
+#me-box .v2-fresh.old{background:rgba(255,140,40,.15);border:1px solid rgba(255,140,40,.6);border-radius:9px;padding:7px 11px;color:#ffcf9e;animation:freshPulse 1.6s ease-in-out infinite}
+#declined-count{display:none!important}
+#me-box .v2-fresh.old b{color:#ff9d45}
+#me-box .v2-fresh.old span{color:#ffcf9e!important}
+#me-box .v2-fresh span{color:#999}
+#me-box .me-foot .me-undo{all:unset;font-size:12px;color:#999;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px 2px}
+.pres-empty{grid-column:1/-1;font-size:13px;color:#888;padding:6px 2px}
+.pres-line{grid-column:1/-1;font-size:13.5px;color:#999;line-height:1.7;margin-top:8px}
+.pres-line>b{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#ccc;margin-right:5px}
+.pres-line.no>b{color:#e88}
+.pres-line small{display:block;font-size:12px;color:#666;line-height:1.3}
+.pl-n{color:#ddd}.pl-n i{font-style:normal;color:#888;font-size:12px}
+.pl-n.can{cursor:pointer;text-decoration:underline;text-decoration-color:#444;text-underline-offset:3px}
+.pl-n.late{color:#f3a5a5}.pl-n.soon{color:#ffc993}
+.presence-item .presence-fee{display:none!important}
+.pi-gk{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.05em;color:#9fd2ff;margin-right:2px}
+.pi-gk.cv{color:#c9a0ff}
+.presence-item{padding:9px 10px!important}
 </style>
 </head>
 <body>
@@ -2320,7 +2356,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
     <div id="me-box"></div>
 
 
-    <div class="section-label">Presença <span class="cnt" id="presence-count">0</span><span class="cnt cnt-declined" id="declined-count" style="display:none">0</span><button type="button" class="pres-help" id="pres-help-btn" onclick="presLegendToggle()" aria-label="Legenda das cores">?</button><span class="pres-acts" id="presence-admin-actions"><button type="button" onclick="selectAll()">Marcar todos</button><button type="button" onclick="clearSelection()">Limpar</button></span></div>
+    <div class="section-label">Quem vai <span class="cnt" id="presence-count">0</span><span class="cnt cnt-declined" id="declined-count" style="display:none">0</span><button type="button" class="pres-help" id="pres-help-btn" onclick="presLegendToggle()" aria-label="Legenda das cores">?</button><span class="pres-acts" id="presence-admin-actions"><button type="button" onclick="selectAll()">Marcar todos</button><button type="button" onclick="clearSelection()">Limpar</button></span></div>
     <div class="legend" id="pres-legend" style="display:none">
       <span class="lg lg-soon"><i></i>Mensalidade a vencer</span>
       <span class="lg lg-late"><i></i>Mensalidade vencida</span>
@@ -3120,7 +3156,7 @@ function listAutoReset(arr){
       if(!p.markFor){ p.markFor = k; changed = true; }
       else if(p.markFor < k){
         // Histórico de presença (2027+): guarda a data do jogo em que a pessoa estava confirmada
-        if(p.present && p.markFor >= '2027-01-01'){ const h = Array.isArray(p.played) ? p.played : []; if(!h.includes(p.markFor)) p.played = h.concat(p.markFor).sort(); }
+        if(p.present && p.markFor >= '2027-01-01' && !(typeof gameCancel !== 'undefined' && gameCancel && gameCancel.key === p.markFor)){ const h = Array.isArray(p.played) ? p.played : []; if(!h.includes(p.markFor)) p.played = h.concat(p.markFor).sort(); }
         p.present = false; p.declined = false; delete p.markFor; changed = true; }
     } else if(p.markFor){ delete p.markFor; changed = true; }
     if(p.awayOk && p.awayOk < k){ delete p.awayOk; changed = true; }
@@ -3335,14 +3371,14 @@ function meFreshLabel(){
 }
 function meFreshHtml(){
   const f = meFreshLabel();
-  return `<button type="button" class="me-fresh ${f.old ? 'old' : ''}" id="me-fresh" onclick="meRefreshNow()">${ic('refresh')}<b>Atualizar lista</b><span>${f.old ? '⚠️ ' : ''}${f.txt.replace('Lista atualizada', 'atualizada')}</span></button>`;
+  return `<button type="button" class="me-fresh v2-fresh ${f.old ? 'old' : ''}" id="me-fresh" onclick="meRefreshNow()">${ic('refresh')}<b>${f.old ? 'Atualize a lista' : 'Atualizar'}</b><span>${f.old ? '' : '· '}${f.txt.replace('Lista atualizada', 'atualizada').replace('Lista ainda', 'ainda')}</span></button>`;
 }
 function meRefreshNow(){
   toast('🔄 Atualizando…');
   playersFetchFresh(4000).then(ok => { toast(ok ? '✅ Lista atualizada' : '📶 Sem conexão. Tente de novo.'); try{ renderMeCard(); }catch(e){} });
 }
 setInterval(() => { const el = document.getElementById('me-fresh'); if(!el) return; const f = meFreshLabel();
-  if(el.classList.contains('old') !== f.old){ try{ renderMeCard(); }catch(e){} } else { const sp = el.querySelector('span'); if(sp) sp.textContent = f.txt.replace('Lista atualizada', 'atualizada'); } }, 60000);
+  if(el.classList.contains('old') !== f.old){ try{ renderMeCard(); }catch(e){} } else { const sp = el.querySelector('span'); if(sp) sp.textContent = (f.old ? '' : '· ') + f.txt.replace('Lista atualizada', 'atualizada').replace('Lista ainda', 'ainda'); } }, 60000);
 // Voltou para o app (ou abriu de novo): busca a lista na hora, sem esperar o jogador tocar
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState !== 'visible' || !window.__ufgPlayersReady) return;
@@ -3540,11 +3576,11 @@ function feeStrip(p){
   const open = payItems(p), done = payClaimedItems(p);
   if(open.length){
     const t = open.length === 1 ? `${open[0].label} em aberto.` : `${open.length} pagamentos em aberto.`;
-    return `<div class="me-fee" onclick="feeAlertOpen(true)">${ic('alert')}<span><b>${finEsc(t)}</b> Toque para ver o Pix.</span></div>`;
+    return `<div class="me-fee" onclick="feeAlertOpen(true)">${ic('alert')}<span><b>${finEsc(t.replace(/\.$/, ''))}</b></span><em class="me-fee-go">Ver Pix</em></div>`;
   }
   if(done.length){
     const t = done.length === 1 ? `Pagamento informado: ${done[0].label}.` : `${done.length} pagamentos informados.`;
-    return `<div class="me-fee claimed">${ic('clock')}<span><b>${finEsc(t)}</b> Aguardando confirmação.</span></div>`;
+    return `<div class="me-fee claimed">${ic('clock')}<span><b>${finEsc(t.replace(/\.$/, ''))}</b> · aguardando confirmação</span></div>`;
   }
   return '';
 }
@@ -3626,10 +3662,9 @@ function renderMeCard(){
       ${feeStrip(p)}
       ${meTeamHtml(p)}
       ${meChurBlock(p)}
-    </div>
-    <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista no grupo</button>
-    ${meFreshHtml()}
-    <button type="button" class="me-undo" onclick="meAnswer(false)">Mudou de ideia? Marcar "Não vou"</button>`;
+      <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista no grupo</button>
+      <div class="me-foot">${meFreshHtml()}<button type="button" class="me-undo" onclick="meAnswer(false)">Não vou mais</button></div>
+    </div>`;
     return;
   }
   if(p.declined){
@@ -3639,22 +3674,21 @@ function renderMeCard(){
       ${big}${meta}
       ${feeStrip(p)}
       ${meChurBlock(p, true)}
-    </div>
-    <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista no grupo</button>
-    ${meFreshHtml()}
-    <button type="button" class="me-undo" onclick="meAnswer(true)">${away ? 'Já pode jogar? Vou jogar' : 'Mudou de ideia? Vou jogar'}</button>`;
+      <button type="button" class="me-share" onclick="meShareList()">${ic('send')} Enviar lista no grupo</button>
+      <div class="me-foot">${meFreshHtml()}<button type="button" class="me-undo" onclick="meAnswer(true)">${away ? 'Já posso jogar' : 'Vou jogar'}</button></div>
+    </div>`;
     return;
   }
   box.innerHTML = `<div class="me-card">
     ${head('ask', `<i class="mc-dot"></i> Responda`)}
     ${big}${meta}
     ${feeStrip(p)}
-  </div>
-  <div class="me-btns">
-    <button type="button" class="me-yes" onclick="meAnswer(true)">${ic('check')} Vou jogar${restam === 0 ? ' (suplente)' : ''}</button>
-    <button type="button" class="me-no" onclick="meAnswer(false)">${ic('x')} Não vou</button>
-  </div>
-  ${meFreshHtml()}`;
+    <div class="me-btns">
+      <button type="button" class="me-yes" onclick="meAnswer(true)">${ic('check')} Vou jogar${restam === 0 ? ' (suplente)' : ''}</button>
+      <button type="button" class="me-no" onclick="meAnswer(false)">${ic('x')} Não vou</button>
+    </div>
+    <div class="me-foot c">${meFreshHtml()}</div>
+  </div>`;
 }
 
 // ─── TABS ────────────────────────────────────────────────────
@@ -3698,23 +3732,26 @@ function renderPresence(){
   try{ renderCancelBanner(); }catch(e){}
   const acts=document.getElementById('presence-admin-actions');
   if(acts) acts.style.display = presIsAdmin() ? '' : 'none';
+  const adm = presIsAdmin();
   const item=p=>{ const can=presCanEdit(p); const claimed=p.fee==='pending'&&!p.isGuest&&feeClaimed(p); const owes=p.fee==='pending'&&!p.isGuest&&!claimed; const late=owes&&feeLate(p);
-    const sub=[p.isGK?'Goleiro':'', p.isGuest?'Convidado':'', awayLabel(p)].filter(Boolean).join(' · ');
     return `
-    <div class="presence-item ${p.present?'selected':''} ${owes?(late?'owes late':'owes soon'):''} ${claimed?'claimed':''} ${p.declined?'declined':''} ${can?'':'locked'} ${(!presIsAdmin() && can)?'mine':''}" onclick="toggleP(${p.id})">
+    <div class="presence-item ${p.present?'selected':''} ${owes?(late?'owes late':'owes soon'):''} ${claimed?'claimed':''} ${p.declined?'declined':''} ${can?'':'locked'} ${(!adm && can)?'mine':''}" onclick="toggleP(${p.id})">
       <div class="presence-check">${p.present?ic('check'):p.declined?ic('x'):''}</div>
-      <div class="presence-txt"><span class="presence-name">${p.name}</span>${sub?`<span class="presence-sub">${sub}</span>`:''}</div>
+      <div class="presence-txt"><span class="presence-name">${p.name}</span></div>
       <span class="presence-icons">
+        ${p.isGK?'<span class="pi-gk">GOL</span>':''}${p.isGuest?'<span class="pi-gk cv">CONV</span>':''}
         ${churStays(p)?`<span class="presence-chur" title="Fica para o churrasco">${ic('grill')}</span>`:''}
-        ${owes?`<span class="presence-fee ${late?'late':'soon'}" title="${late?'Mensalidade vencida':'Mensalidade a vencer'}">${ic('alert')}</span>`:''}
-        ${claimed?`<span class="presence-fee claimed" title="Avisou que pagou — aguardando confirmação">${ic('clock')}</span>`:''}
-        ${can?`<span class="presence-decline-btn" title="Não vai jogar" onclick="event.stopPropagation();toggleDeclined(${p.id})">${ic('x')}</span>`:''}
+        ${adm?`<span class="presence-decline-btn" title="Não vai jogar" onclick="event.stopPropagation();toggleDeclined(${p.id})">${ic('x')}</span>`:''}
       </span>
     </div>`;};
-  const f = (typeof _presFilter !== 'undefined' && groups.some(g => g.k === _presFilter && g.list.length)) ? _presFilter : 'all';
-  const pills = `<div class="v2-pills pres-pills">${[{k:'all',t:'Todos',n:players.length}].concat(groups.map(g=>({k:g.k,t:g.t,n:g.list.length})))
-    .map(x=>`<button type="button" class="${f===x.k?'on':''}" onclick="presFilterSet('${x.k}')">${x.t}<b>${x.n}</b></button>`).join('')}</div>`;
-  el.innerHTML=groups.filter(g=>g.list.length).map(g=>`<div class="pres-group ${g.k}">${ic(g.i)}<b>${g.t} · ${g.list.length}</b></div>${g.list.map(item).join('')}`).join('');
+  const nameLink = p => { const can = presCanEdit(p);
+    const claimed=p.fee==='pending'&&!p.isGuest&&feeClaimed(p); const owes=p.fee==='pending'&&!p.isGuest&&!claimed;
+    const tag = [awayActive(p) ? (AWAY_TYPES[p.away.type]||'') : '', p.isGK ? 'GOL' : ''].filter(Boolean).join(', ');
+    return `<span class="pl-n ${can?'can':''} ${owes?(feeLate(p)?'late':'soon'):''}" ${can?`onclick="toggleP(${p.id})"`:''}>${finEsc(p.name)}${tag?` <i>(${tag.toLowerCase()})</i>`:''}</span>`; };
+  const goL = groups[0].list, noL = groups[1].list, waitL = groups[2].list;
+  el.innerHTML = (goL.length ? goL.map(item).join('') : `<div class="pres-empty">Ninguém confirmou ainda.</div>`)
+    + (noL.length ? `<div class="pres-line no"><b>Não vão</b> ${noL.map(nameLink).join(', ')}</div>` : '')
+    + (waitL.length ? `<div class="pres-line"><b>Sem resposta</b> ${waitL.map(nameLink).join(', ')}${adm ? '<small>toque no nome para marcar que vai</small>' : ''}</div>` : '');
   updateStats();
   try{ renderDrawArea(); }catch(e){}
   renderMeCard();
