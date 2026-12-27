@@ -2054,7 +2054,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 /* ─── V2 · nomes da presença: cartão limpo, verde quando vai, aviso de mensalidade só no ícone ─── */
 .presence-item{border-radius:12px!important;border:1px solid #262626!important;background:#141414!important;padding:10px 10px!important}
 .presence-item.selected{border-color:rgba(61,190,107,.5)!important;background:rgba(61,190,107,.07)!important}
-.presence-item.owes .presence-name,.presence-item.owes.soon .presence-name{color:inherit!important}
 .presence-item.claimed{border-color:rgba(66,165,245,.45)!important;background:rgba(66,165,245,.06)!important}
 .presence-item.mine{box-shadow:0 0 0 1.5px var(--gold) inset!important}
 .presence-check{border-radius:50%!important;width:20px!important;height:20px!important}
@@ -2222,6 +2221,34 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .ufg-fig .fg-st div{display:flex;flex-direction:column;align-items:center;line-height:1}
 .ufg-fig .fg-st b{font-size:12.5px!important;line-height:1}
 .ufg-fig .fg-st span{display:block;font-size:7px!important;line-height:1;margin-top:2px}
+
+/* ─── V2.1 · ajustes após uso real ─── */
+.presence-item.owes{border-color:rgba(224,82,82,.65)!important;background:rgba(224,82,82,.10)!important}
+.presence-item.owes.soon{border-color:rgba(255,140,40,.7)!important;background:rgba(255,140,40,.10)!important}
+.presence-item.selected.owes{border-color:rgba(224,82,82,.8)!important;background:rgba(224,82,82,.14)!important}
+.presence-item.selected.owes.soon{border-color:rgba(255,140,40,.85)!important;background:rgba(255,140,40,.14)!important}
+.pres-acts{order:3;margin-left:auto;display:inline-flex;gap:6px}
+.pres-acts button{border:1px solid #3a3a3a;background:transparent;color:#bbb;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;font-family:inherit;cursor:pointer}
+.section-label:has(.pres-acts)::after{display:none}
+.mc-hi{font-size:14px;color:#bbb}.mc-hi b{color:#fff}
+.mc-head .mc-badge{flex:none}
+/* Elenco: topo compacto, quadros = filtros, lista em 2 colunas */
+.roster-hero{padding:12px 12px 10px!important}
+.rh-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rh-big{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;text-transform:uppercase}.rh-big em{font-style:normal;color:var(--gold)}
+.rh-top .btn{flex:none;padding:8px 12px!important;font-size:14px!important}
+.rh-tiles{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.rh-tiles::-webkit-scrollbar{display:none}
+.rh-tiles button{flex:1 0 auto;min-width:62px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:rgba(0,0,0,.35);border:1px solid transparent;border-radius:10px;padding:6px 9px;color:#aaa;font-size:12px;cursor:pointer;font-family:inherit}
+.rh-tiles button b{font-family:var(--display);font-weight:800;font-size:18px;color:#fff;line-height:1.05}
+.rh-tiles .k-gk b{color:#9fd2ff}.rh-tiles .k-away b{color:var(--amber)}.rh-tiles .k-guest b{color:#c9a0ff}
+.rh-tiles button.on{border-color:var(--gold);background:rgba(212,175,55,.14);color:var(--gold)}
+.roster-list{grid-template-columns:1fr 1fr!important;gap:6px!important}
+.roster-row{min-height:46px!important;padding:6px 8px!important;gap:8px!important}
+.roster-row .rr-name{font-size:14px!important}
+.roster-row .rr-sub{font-size:11.5px!important}
+.roster-row .rr-go{display:none}
+.roster-row .ufg-sh{width:24px;height:28px}
 </style>
 </head>
 <body>
@@ -2293,7 +2320,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
     <div id="me-box"></div>
 
 
-    <div class="section-label">Presença <span class="cnt" id="presence-count">0</span><span class="cnt cnt-declined" id="declined-count" style="display:none">0</span><button type="button" class="pres-help" id="pres-help-btn" onclick="presLegendToggle()" aria-label="Legenda das cores">?</button></div>
+    <div class="section-label">Presença <span class="cnt" id="presence-count">0</span><span class="cnt cnt-declined" id="declined-count" style="display:none">0</span><button type="button" class="pres-help" id="pres-help-btn" onclick="presLegendToggle()" aria-label="Legenda das cores">?</button><span class="pres-acts" id="presence-admin-actions"><button type="button" onclick="selectAll()">Marcar todos</button><button type="button" onclick="clearSelection()">Limpar</button></span></div>
     <div class="legend" id="pres-legend" style="display:none">
       <span class="lg lg-soon"><i></i>Mensalidade a vencer</span>
       <span class="lg lg-late"><i></i>Mensalidade vencida</span>
@@ -2302,10 +2329,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
       <span class="lg lg-chur"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16a8 8 0 0 1-16 0z"/><path d="M8 18l-2 4M16 18l2 4M9 3c0 1.5 1 1.5 1 3M13 3c0 1.5 1 1.5 1 3"/></svg>Fica pro churrasco</span>
     </div>
 
-    <div class="action-row" id="presence-admin-actions">
-      <button class="btn btn-outline btn-sm" onclick="selectAll()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Todos</button>
-      <button class="btn btn-ghost btn-sm" onclick="clearSelection()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Limpar</button>
-    </div>
 
     <div class="presence-grid" id="presence-list"></div>
 
@@ -2340,11 +2363,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   <!-- ELENCO -->
   <div id="tab-roster" class="tab-panel">
 
-    <div class="v2-hero" id="roster-hero"></div>
-    <div class="roster-head">
-      <div class="section-label" style="margin:0;flex:1">Jogadores <span class="cnt" id="roster-count">0</span> <span class="rr-away-cnt" id="roster-away-count" style="display:none"></span></div>
-      <button type="button" class="btn btn-gold btn-sm" id="roster-add-btn" onclick="rosterAddToggle()">＋ Adicionar</button>
-    </div>
+    <div class="v2-hero roster-hero" id="roster-hero"></div>
+    <span id="roster-count" style="display:none">0</span><span id="roster-away-count" style="display:none"></span>
     <div id="roster-add" class="roster-add" style="display:none">
     <div class="add-form">
       <input class="input-txt" id="new-name" type="text" placeholder="Nome ou apelido do jogador" maxlength="25"
@@ -2362,7 +2382,6 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
       <label id="new-confirm-wrap"><input type="checkbox" id="new-confirm" checked> Já confirmar presença</label>
     </div>
     </div>
-    <div class="v2-pills" id="roster-pills"></div>
     <div class="roster-list" id="roster-grid"></div>
 
   </div>
@@ -3599,8 +3618,7 @@ function renderMeCard(){
   const big    = `<div class="mc-big">${finEsc(wd).toUpperCase()} <em>${fmtGameDate(getNextGameDate())}</em> · ${finEsc(String(gameTime)).toUpperCase()}</div>`;
   const meta   = `<div class="me-bar"><i style="width:${pct}%"></i></div>
     <div class="me-meta"><span><b>${conf}</b> de ${GAME_SLOTS} vagas · ${gkLine()}</span><span>${restam ? `restam <b>${restam}</b>` : '<b>lista cheia</b>'}</span></div>`;
-  const who    = `<button type="button" class="mc-who" onclick="meOpen()">${finEsc(p.name)} · trocar</button>`;
-  const head   = (cls, txt) => `<div class="mc-head"><span class="mc-badge ${cls}">${txt}</span>${who}</div>`;
+  const head   = (cls, txt) => `<div class="mc-head"><span class="mc-hi">Olá, <b>${finEsc(p.name.split(' ')[0])}</b>!</span><span class="mc-badge ${cls}">${txt}</span></div>`;
   if(p.present){
     box.innerHTML = `<div class="me-card me-ok">
       ${head('ok', `${ic('check')} Confirmado`)}
@@ -3628,7 +3646,7 @@ function renderMeCard(){
     return;
   }
   box.innerHTML = `<div class="me-card">
-    ${head('ask', `<i class="mc-dot"></i> Responda até ${finEsc(wd).toLowerCase()}`)}
+    ${head('ask', `<i class="mc-dot"></i> Responda`)}
     ${big}${meta}
     ${feeStrip(p)}
   </div>
@@ -3696,7 +3714,7 @@ function renderPresence(){
   const f = (typeof _presFilter !== 'undefined' && groups.some(g => g.k === _presFilter && g.list.length)) ? _presFilter : 'all';
   const pills = `<div class="v2-pills pres-pills">${[{k:'all',t:'Todos',n:players.length}].concat(groups.map(g=>({k:g.k,t:g.t,n:g.list.length})))
     .map(x=>`<button type="button" class="${f===x.k?'on':''}" onclick="presFilterSet('${x.k}')">${x.t}<b>${x.n}</b></button>`).join('')}</div>`;
-  el.innerHTML=pills+groups.filter(g=>g.list.length && (f==='all'||f===g.k)).map(g=>`<div class="pres-group ${g.k}">${ic(g.i)}<b>${g.t} · ${g.list.length}</b></div>${g.list.map(item).join('')}`).join('');
+  el.innerHTML=groups.filter(g=>g.list.length).map(g=>`<div class="pres-group ${g.k}">${ic(g.i)}<b>${g.t} · ${g.list.length}</b></div>${g.list.map(item).join('')}`).join('');
   updateStats();
   try{ renderDrawArea(); }catch(e){}
   renderMeCard();
@@ -7358,15 +7376,15 @@ function renderRoster(){
     { k:'guest', t:'Convidados', f:p => p.isGuest }
   ].map(x => Object.assign(x, { n: players.filter(x.f).length })).filter(x => x.k === 'all' || x.n);
   if(!groups.some(x => x.k === _rosterFilter)) _rosterFilter = 'all';
-  if(hero) hero.innerHTML = `<div class="v2-hero-k">Elenco ${new Date().getFullYear()}</div>
-    <div class="v2-hero-big">${fixed.length} <em>jogador${fixed.length===1?'':'es'}</em></div>
-    <div class="v2-trio"><div>Linha<b>${fixed.filter(p=>!p.isGK).length}</b></div><div>Goleiros<b class="bl">${fixed.filter(p=>p.isGK).length}</b></div><div>Afastados<b class="am">${nAway}</b></div></div>`;
-  if(pillsEl) pillsEl.innerHTML = groups.map(x => `<button type="button" class="${_rosterFilter===x.k?'on':''}" onclick="rosterFilterSet('${x.k}')">${x.t}<b>${x.n}</b></button>`).join('');
+  if(hero) hero.innerHTML = `<div class="rh-top"><div><div class="v2-hero-k">Elenco ${new Date().getFullYear()}</div>
+      <div class="rh-big">${fixed.length} <em>jogador${fixed.length===1?'':'es'}</em></div></div>
+      <button type="button" class="btn btn-gold btn-sm" id="roster-add-btn" onclick="rosterAddToggle()">${(document.getElementById('roster-add')||{style:{}}).style.display === 'none' ? '＋ Adicionar' : 'Fechar'}</button></div>
+    <div class="rh-tiles">${groups.map(x => `<button type="button" class="${_rosterFilter===x.k?'on':''} k-${x.k}" onclick="rosterFilterSet('${x.k}')"><span>${x.t}</span><b>${x.n}</b></button>`).join('')}</div>`;
   const flt = groups.find(x => x.k === _rosterFilter).f;
   g.innerHTML=sorted.filter(flt).map(p=>{
     const aw = awayActive(p);
     const st = playerStats(p);
-    const sub = [p.isGK?'Goleiro':'', p.isGuest?'<i class="g">Convidado</i>':'', aw?`<i class="a">${awayLabel(p)}${p.away.until?` · volta ${fmtISOShort(p.away.until)}`:''}</i>`:'',
+    const sub = [p.isGK?'Goleiro':'', p.isGuest?'<i class="g">Convidado</i>':'', aw?`<i class="a">${(AWAY_TYPES[p.away.type]||'Afastado')}${p.away.until?` até ${fmtISOShort(p.away.until)}`:''}</i>`:'',
       (!aw && st.jogos) ? `${st.jogos} jogo${st.jogos>1?'s':''}${st.pct!=null?` · ${st.pct}%`:''}` : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="roster-row ${aw?'away':''}" onclick="openEditPlayer(${p.id})">
       ${ufgShield(p)}
