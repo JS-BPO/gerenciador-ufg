@@ -3825,7 +3825,10 @@ function finSave(d){
   localStorage.setItem(FIN_KEY, JSON.stringify(d));
   // Só o Administrador grava o Financeiro na nuvem — o jogador nunca deve
   // sobrescrever o finData compartilhado com uma cópia local desatualizada.
-  if(finIsAdmin()) fbPush('finData', d);
+  // Trava: só grava na nuvem depois de LER o Financeiro da nuvem nesta sessão.
+  // Sem isso, um navegador limpo (histórico apagado) subia os dados padrão
+  // por cima do Financeiro verdadeiro assim que o admin entrava.
+  if(finIsAdmin() && window.__ufgFinCloudReady) fbPush('finData', d);
 }
 // currentRole é declarado no último <script>; typeof evita erro durante a carga.
 function finIsAdmin(){ return typeof currentRole !== 'undefined' && currentRole === 'admin'; }
@@ -7242,6 +7245,24 @@ function backupImportFile(evt){
     try{ data = JSON.parse(e.target.result); }
     catch(err){ toast('⚠️ Arquivo inválido ou corrompido.'); evt.target.value=''; return; }
 
+    // Arquivo só com o Financeiro (ex.: recuperação): restaura só ele, sem mexer no elenco
+    if(!Array.isArray(data.players) && data.finData && data.finData.months){
+      if(!finIsAdmin()){ toast('🔒 Só o admin restaura o Financeiro.'); evt.target.value=''; return; }
+      finConfirm(
+        '📥 Restaurar só o Financeiro?',
+        'Substitui o Financeiro atual pelo do arquivo. Elenco, presença e churrasco não mudam.',
+        () => {
+          localStorage.setItem(FIN_KEY, JSON.stringify(data.finData));
+          window.__ufgFinCloudReady = true;
+          toast('✅ Financeiro restaurado! Recarregando...');
+          const reload = () => setTimeout(() => location.reload(), 300);
+          Promise.resolve(fbPush('finData', data.finData)).then(reload, reload);
+        },
+        null, '📥 Restaurar'
+      );
+      evt.target.value = '';
+      return;
+    }
     if(!Array.isArray(data.players) || !data.finData || !data.finData.months){
       toast('⚠️ Backup incompatível com este sistema.');
       evt.target.value = '';
@@ -7267,7 +7288,8 @@ function backupImportFile(evt){
         const reload = () => setTimeout(() => location.reload(), 300);
         if(pushes.length) Promise.all(pushes).then(reload, reload);
         else setTimeout(() => location.reload(), 900);
-      }
+      },
+      null, '📥 Restaurar'
     );
     evt.target.value = ''; // permite selecionar o mesmo arquivo novamente depois
   };
@@ -7525,7 +7547,8 @@ function fbStartSync(){
   // Financeiro — só sincroniza (lê) quando logado como admin
   if(currentRole === 'admin'){
     _fbUnsubFin = fbDB.collection('ufg').doc('finData').onSnapshot(snap => {
-      if(!snap.exists) return;
+      if(!snap.exists){ window.__ufgFinCloudReady = true; return; } // nuvem vazia: o local pode subir
+      window.__ufgFinCloudReady = true;
       const d = snap.data();
       if(d.updatedAt === _fbLastWriteTs.finData) return;
       if(!d.data || !d.data.months) return; // documento inválido: nunca substitui os dados locais
@@ -7560,6 +7583,7 @@ function fbMarkPresenceInteraction(){
 function fbStopSync(){
   if(_fbUnsubPlayers){ _fbUnsubPlayers(); _fbUnsubPlayers = null; }
   if(_fbUnsubFin){ _fbUnsubFin(); _fbUnsubFin = null; }
+  window.__ufgFinCloudReady = false;
   if(_fbUnsubChur){ _fbUnsubChur(); _fbUnsubChur = null; }
   if(_fbUnsubGameTime){ _fbUnsubGameTime(); _fbUnsubGameTime = null; }
   setSyncStatus('offline');
