@@ -2160,9 +2160,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .v2-fold .v2-row{background:#111}
 /* roteiro compacto: mostra só o que falta */
 .route-more{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 6px;padding:8px 12px;border:1px solid #262626;border-radius:10px;background:#121212;color:#7be09b;font-size:12.5px;cursor:pointer;font-family:inherit}
-.route-more b{color:#999;font-weight:600}.route-more .ic{width:14px;height:14px}
-#fin-route:not(.route-open) .fin-todo.route:not(.all-done)>.todo-row.paid{display:none}
-#fin-route.route-open .route-more b{visibility:hidden}
+.route-more b{color:var(--gold);font-weight:700;border:1px solid rgba(212,175,55,.5);border-radius:8px;padding:3px 9px;white-space:nowrap}.route-more .ic{width:14px;height:14px}
+#fin-route:not(.route-open) .fin-todo.route:not(.all-done){display:none}
+#fin-route:not(.route-open)>.section-label{display:none}
+#fin-route.route-open .route-more b{opacity:.5}
 /* ficha */
 .mf-top{display:flex;align-items:center;gap:12px}
 .ufg-sh.big{width:46px;height:52px}
@@ -2285,6 +2286,44 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .pi-gk{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.05em;color:#9fd2ff;margin-right:2px}
 .pi-gk.cv{color:#c9a0ff}
 .presence-item{padding:9px 10px!important}
+
+/* ─── V3 · Financeiro estilo extrato ─── */
+.fin-ext{margin-top:4px}
+.fx-r{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px dashed rgba(212,175,55,.2);font-size:13.5px;color:#bbb}
+.fx-r b{font-family:var(--display);font-weight:800;font-size:18px;color:#ddd}
+.fx-r b.in{color:#7be09b}.fx-r b.out{color:#f08a8a}
+.fx-r.tot{border:0;padding-top:9px;color:#fff;font-weight:700}
+.fx-r.tot b{font-size:30px;color:var(--gold)}.fx-r.tot b.neg{color:var(--red)}
+.fx-rec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:#ffc993;background:rgba(255,140,40,.08);border:1px solid rgba(255,140,40,.35);border-radius:9px;padding:6px 10px}
+.fx-rec b{white-space:nowrap;font-family:var(--display);font-size:16px}
+#fin-cash-info,#fin-cash-bar{display:none!important}
+.mf-paid-n{order:2;font-size:12px;color:#999;letter-spacing:0;text-transform:none;font-family:inherit;font-weight:600;margin-left:6px}
+.mf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mf-cell{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid #262626;background:#141414;border-radius:11px;padding:9px 10px;color:#eee;font:inherit;font-size:14px;font-weight:700;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;text-align:left}
+.mf-ck{width:20px;height:20px;border-radius:50%;border:2px solid #555;flex:none;display:flex;align-items:center;justify-content:center;color:#0b0b0b}
+.mf-ck .ic{width:12px;height:12px;stroke-width:3.4}
+.mf-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-v{font-family:var(--display);font-weight:700;font-size:14px;color:#999}
+.mf-cell.pg{border-color:rgba(61,190,107,.45);background:rgba(61,190,107,.06)}.mf-cell.pg .mf-ck{background:var(--green);border-color:var(--green)}
+.mf-cell.cl{border-color:rgba(66,165,245,.6)}.mf-cell.cl .mf-ck{border-color:var(--blue);background:rgba(66,165,245,.2)}
+.mf-cell.late{border-color:rgba(224,82,82,.6)}.mf-cell.late .mf-v{color:#f3a5a5}
+.mf-cell:active{transform:scale(.97)}
+#fin-mov .ent-seg{margin:0 0 8px}
+#fin-mov .mov-sub{font-size:12px!important;color:#999!important;margin:12px 0 6px!important}
+#fin-mov .mov-sub::after{display:none}
+#fin-mov-label .v2-add,#fin-fees-anchor .v2-add{order:3;margin-left:auto}
+#fin-mov-label::after{display:none}
+/* convidado no Elenco */
+.gbox{margin-top:12px;border:1px solid rgba(201,160,255,.4);background:rgba(201,160,255,.06);border-radius:13px;padding:11px 12px}
+.gb-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#ddd}
+.gb-h b{font-family:var(--display);font-size:16px;color:#c9a0ff;letter-spacing:.05em;text-transform:uppercase}
+.gb-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:#aaa;padding:7px 0 0;margin-top:7px;border-top:1px solid #2a2433}
+.gb-r b{color:#7be09b}
+.gb-r button{background:none;border:1px solid rgba(255,140,40,.5);color:#ffc993;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer}
+.gb-b{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.gb-b button{border-radius:10px;padding:10px 6px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.gb-b .p{border:none;background:linear-gradient(90deg,#2fa65c,#3DBE6B);color:#06140b}.gb-b .p .ic{width:14px;height:14px;stroke-width:3}
+.gb-b .l{background:transparent;border:1px solid rgba(255,140,40,.5);color:#ffc993}
 </style>
 </head>
 <body>
@@ -2434,7 +2473,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
     </div>
 
     <!-- ── SUB-ABAS DO FINANCEIRO ── -->
-    <div class="fin-subtabs fin-subtabs-2" id="fin-subtabs">
+    <div class="fin-subtabs fin-subtabs-2" id="fin-subtabs" style="display:none">
       <button class="fin-subtab active" data-sub="overview" onclick="finSubTab('overview')">📅 Mês</button>
       <button class="fin-subtab" data-sub="entries" onclick="finSubTab('entries')">📒 Lançamentos</button>
     </div>
@@ -2444,9 +2483,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 
       <!-- ── CAIXA DO MÊS: um card só ── -->
       <div class="fin-cash" id="fin-balance-banner">
-        <div class="fin-cash-l">🏦 Caixa em conta</div>
-        <div class="fin-bal-val" id="fin-bal-total">R$ 0,00</div>
-        <div class="fin-cash-k">
+        <div class="fin-cash-l">Extrato do mês</div>
+        <div class="fin-ext" id="fin-ext"></div>
+        <div class="fin-bal-val" id="fin-bal-total" style="display:none">R$ 0,00</div>
+        <div class="fin-cash-k" style="display:none">
           <div class="fin-kpi-in"><span>Entrou</span><b id="fin-kpi-in">R$ 0,00</b></div>
           <div class="fin-kpi-out"><span>Saiu</span><b id="fin-kpi-out">R$ 0,00</b></div>
           <div class="fin-kpi-recv"><span>A receber</span><b id="fin-kpi-recv">R$ 0,00</b><small id="fin-kpi-recv-sub"></small></div>
@@ -2466,13 +2506,16 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
       <div id="fin-route"></div>
 
       <!-- ── MENSALIDADES DO MÊS ── -->
-      <div class="section-label" id="fin-fees-anchor">Mensalistas <span class="cnt" id="mf-count">0</span><button type="button" class="v2-add" onclick="finSubTab('people')">＋ Pessoa</button></div>
-      <div class="fin-hint">Toque no <b>círculo</b> para marcar que pagou (toque de novo desfaz). Círculo azul = <b style="color:#4DA3FF">avisou que pagou</b>, confira e confirme. Toque no <b>nome</b> para abrir a ficha com os 12 meses, valor e cadastro.</div>
+      <div class="section-label" id="fin-fees-anchor">Mensalistas <span class="cnt" id="mf-count">0</span><span class="mf-paid-n" id="mf-paid-n"></span><button type="button" class="v2-add" onclick="finSubTab('people')">Pessoas</button></div>
+      <div class="fin-hint"><b>Toque</b> no nome para marcar que pagou (toque de novo desfaz). <b>Segure o dedo</b> no nome para abrir a ficha com os 12 meses, o valor e o cadastro. Verde = pagou · azul = <b style="color:#4DA3FF">avisou que pagou</b>, confira e toque para confirmar · borda vermelha = atrasado (o valor já soma os meses). Convidado se cobra no <b>Elenco</b>, ao editar a pessoa. Para incluir ou excluir alguém do financeiro, toque em <b>Pessoas</b>.</div>
 
       <div class="fee-head" id="fin-fee-head"></div>
       <div id="fin-fee-grid"></div>
       <div id="fin-fee-stats" style="font-size:12px;color:var(--muted);margin:6px 2px 2px"></div>
 
+
+      <div class="section-label" id="fin-mov-label" style="margin-top:18px">Movimentações</div>
+      <div id="fin-mov"></div>
 
       <div class="section-label" id="fin-charges-label" style="margin-top:18px">⚽ Cobranças extras</div>
       <div class="fin-hint">
@@ -2743,7 +2786,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
       <!-- Convidado é independente da posição: dá para ser convidado E goleiro -->
       <label class="chk-label" id="ep-guest-wrap" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--white);cursor:pointer">
         <span style="flex:1">Convidado <span style="color:var(--muted);font-weight:400">· não é do elenco fixo</span></span>
-        <input type="checkbox" id="ep-guest" class="v2-switch">
+        <input type="checkbox" id="ep-guest" class="v2-switch" onchange="epFigUpdate()">
       </label>
       <div class="fin-modal-field">
         <label>Situação</label>
@@ -2759,6 +2802,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
         <div class="ep-away-hint">Enquanto estiver assim, entra como <b>Não vai</b> na lista de cada semana. Se melhorar antes, é só tocar em <b>Vou jogar</b>.</div>
       </div>
     </div>
+    <div id="ep-guest-box"></div>
     <div class="fin-modal-actions" style="margin-top:16px">
       <button class="btn btn-gold" style="flex:1" onclick="saveEditPlayer()">Salvar</button>
     </div>
@@ -4975,8 +5019,8 @@ function syncFeeStatus(){
 // Categoria de cada receita avulsa: separa no fechamento o que é convidado,
 // o que é rateio/extra (ex.: bola) etc. — assim nome de mensalista não parece
 // mensalidade repetida. Lançamentos antigos sem categoria contam como Convidado.
-const RECV_CATEGORIES = ['Convidado','Rateio / Extra','Patrocínio','Evento','Outros'];
-const RECV_CAT_ICON = { 'Convidado':'🤝', 'Rateio / Extra':'⚽', 'Patrocínio':'🏷️', 'Evento':'🎉', 'Outros':'📌' };
+const RECV_CATEGORIES = ['Convidado','Rateio / Extra','Rendimento','Patrocínio','Evento','Outros'];
+const RECV_CAT_ICON = { 'Convidado':'🤝', 'Rateio / Extra':'⚽', 'Rendimento':'📈', 'Patrocínio':'🏷️', 'Evento':'🎉', 'Outros':'📌' };
 function finRecvCat(r){ return r.cat || (r.recId ? 'Outros' : 'Convidado'); }
 function finRecvLabel(r){ return r.note ? `${r.name} · ${r.note}` : r.name; }
 function finGuestFee(){ return Number(finData.guestFee) > 0 ? Number(finData.guestFee) : 5; }
@@ -5150,6 +5194,8 @@ let finCurrentSub = 'overview';
 // Pessoas fica dentro de Mensalidades; Recorrências (fixos) dentro de Lançamentos
 const FIN_SUB_PARENT = { people:'overview', recur:'entries' };
 function finSubTab(sub){
+  // "Lançamentos" agora fica dentro do Mês, em Movimentações
+  if(sub === 'entries'){ finSubTab('overview'); setTimeout(() => { const e = document.getElementById('fin-mov-label'); if(e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 120); return; }
   if(sub === 'chur'){ const b = document.querySelector('.tab-chur-btn'); if(b) switchTab('chur', b); return; }
   // "Mensalidades" virou parte do Mês: leva até a seção
   if(sub === 'fees'){ finSubTab('overview'); setTimeout(() => { const e = document.getElementById('fin-fees-anchor'); if(e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 120); return; }
@@ -5339,6 +5385,22 @@ function renderFinKPIs(){
   if(mEl){ mEl.textContent = (s.bal > 0 ? '+ ' : '') + finFmt(s.bal); mEl.className = 'fin-bal-month' + (s.bal < 0 ? ' neg' : s.bal > 0 ? ' pos' : ''); }
   const totalEl = document.getElementById('fin-bal-total');
   totalEl.textContent = finFmt(totalBal);
+  try{
+    const cur = finMonthIdx(finYear, finMonth);
+    const before = Object.keys(finData.months).filter(k => { const [y, m] = k.split('-').map(Number); return finMonthIdx(y, m) < cur; })
+      .reduce((t, k) => t + finCalcMonthBalance(k), 0);
+    const end = before + s.bal;
+    const pm = finMonth === 0 ? 11 : finMonth - 1;
+    const recvT = s.recvPend + s.recvOver;
+    const nMens = (s.feePend||[]).length + (s.feeOver||[]).length, nOther = (s.recvPendN + s.recvOverN) - nMens;
+    const recTxt = [nMens ? `${nMens} mensalidade${nMens>1?'s':''}` : '', nOther > 0 ? `${nOther} outro${nOther>1?'s':''}` : ''].filter(Boolean).join(' + ');
+    document.getElementById('fin-ext').innerHTML = `
+      <div class="fx-r"><span>Saldo de ${String(MONTHS[pm]).toLowerCase()}</span><b>${finFmt(before)}</b></div>
+      <div class="fx-r"><span>＋ Entradas</span><b class="in">${finFmt(s.inn)}</b></div>
+      <div class="fx-r"><span>− Saídas</span><b class="out">${finFmt(s.out)}</b></div>
+      <div class="fx-r tot"><span>Saldo em conta</span><b class="${end < 0 ? 'neg' : ''}">${finFmt(end)}</b></div>
+      ${recvT > 0 ? `<div class="fx-rec"><span>A receber: ${recTxt}</span><b>${finFmt(recvT)}</b></div>` : ''}`;
+  }catch(e){ console.warn(e); }
   const info = document.getElementById('fin-cash-info');
   if(info){ const md = finMonthData(); info.innerHTML = `Mensalidade <b>${finFmt(md.feeValue || finData.feeValue || 15)}</b> · vence dia <b>${finData.feeDueDay || 'fim do mês'}</b> · muda em ⚙️ Ajustes`; }
   totalEl.className = 'fin-bal-val' + (totalBal < 0 ? ' negative' : totalBal === 0 ? ' zero' : '');
@@ -5405,7 +5467,7 @@ function renderFinRoute(){
   const ok = steps.filter(x => x.done).length;
   const allDone = ok === steps.length;
   el.innerHTML = `<div class="section-label">O que fazer agora <span class="cnt">${ok} de ${steps.length}</span></div>
-    ${ok && !allDone ? `<button type="button" class="route-more" onclick="this.parentNode.classList.toggle('route-open')"><span>${ic('check')} ${ok} de ${steps.length} passos feitos</span><b>ver todos ›</b></button>` : ''}
+    ${!allDone ? (() => { const nx = steps.find(x => !x.done); return `<button type="button" class="route-more" onclick="this.parentNode.classList.toggle('route-open')"><span>${ic('check')} ${ok} de ${steps.length} passos do mês</span><b>Próximo: ${finEsc(nx.t.split(' ')[0].toLowerCase())} ›</b></button>`; })() : ''}
     <div class="fin-todo route ${allDone ? 'all-done' : ''}">${steps.map((x, i) => `<div class="todo-row ${x.done ? 'paid' : ''}">
       <div class="route-n ${x.done ? 'ok' : ''}">${x.done ? ic('check') : i + 1}</div>
       <div class="todo-t">${x.t}<small>${x.s}</small></div>${x.b}</div>${x.sub.length ? `<div class="route-sub">${x.sub.join('')}</div>` : ''}`).join('')}</div>`;
@@ -5572,6 +5634,20 @@ function mfCobrar(){
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 }
 
+
+function mfBindCells(root){
+  root.querySelectorAll('.mf-cell').forEach(b => {
+    let t = null, long = false;
+    const id = Number(b.dataset.id);
+    const start = () => { long = false; t = setTimeout(() => { long = true; haptic(); mfOpen(id); }, 480); };
+    const stop = () => { clearTimeout(t); };
+    b.addEventListener('touchstart', start, {passive:true}); b.addEventListener('touchend', stop); b.addEventListener('touchmove', stop, {passive:true});
+    b.addEventListener('mousedown', start); b.addEventListener('mouseup', stop); b.addEventListener('mouseleave', stop);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', e => { if(long){ e.preventDefault(); long = false; return; } finFeeChip(id); });
+  });
+}
+
 function renderFinFeeGrid(){
   const md   = finMonthData();
   const dfv  = md.feeValue||15;
@@ -5674,9 +5750,21 @@ function renderFinFeeGrid(){
     const tag = pp.active === false ? 'inativo' : pp.isNew ? 'novo no elenco · não é cobrado' : pl ? (pl.isGuest ? 'convidado' : 'elenco · não é mensalista') : (pp.playerId != null ? 'fora do elenco' : 'não é mensalista');
     return `<div class="v2-row mf-row other"><span class="v2-sh">${ufgShield(pl || { name: personName(pp) })}</span>
       <button type="button" class="v2-row-b" onclick="mfOpen(${pp.id})"><span class="v2-n">${finEsc(personName(pp))}<small>${tag}</small></span><span class="v2-go">›</span></button></div>`; };
-  grid.innerHTML = `<div class="v2-pills mf-pills">${grp.filter(g => g.l.length || g.k === 'all').map(g => `<button type="button" class="${g.k === _mfFilter ? 'on' : ''}" onclick="mfFilterSet('${g.k}')">${g.t}<b>${g.l.length}</b></button>`).join('')}</div>`
-    + (cur.l.length ? cur.l.map(row).join('') : `<div class="fee-alldone">${ic('check')} Todo mundo pagou ${String(MONTHS[finMonth]).toLowerCase()}!</div>`)
-    + (others.length ? `<details class="v2-fold"><summary><span>Outros · convidados, novos, fora do elenco e inativos</span><b>${others.length} ›</b></summary>${others.map(oRow).join('')}</details>` : '');
+  const cell = pp => {
+    const fee = md.fees[pp.id], isPaid = !!fee, cl = !isPaid && isCl(pp);
+    const val = isPaid ? fee.val : personFee(pp, dfv);
+    const owed = isPaid ? 0 : finMonthsOwed(pp.id);
+    const late = !isPaid && !cl && (owed > 1 || feeOverdue);
+    const nm = personName(pp);
+    return `<button type="button" class="mf-cell ${isPaid ? 'pg' : cl ? 'cl' : late ? 'late' : ''}" data-id="${pp.id}">
+      <span class="mf-ck">${isPaid ? ic('check') : ''}</span><span class="mf-nm">${finEsc(nm)}</span>
+      <span class="mf-v">${String(owed > 1 ? val * owed : val).replace('.', ',')}</span></button>`;
+  };
+  const pgN = list.filter(pp => md.fees[pp.id]).length;
+  const cntEl2 = document.getElementById('mf-count'); if(cntEl2) cntEl2.textContent = mensal.length;
+  const pgEl = document.getElementById('mf-paid-n'); if(pgEl) pgEl.textContent = list.length ? `${pgN} pag${pgN===1?'ou':'aram'}` : '';
+  grid.innerHTML = list.length ? `<div class="mf-grid2">${list.map(cell).join('')}</div>` : `<div class="fin-hint">Nenhum mensalista neste mês.</div>`;
+  mfBindCells(grid);
   return;
   grid.innerHTML = list.map(pp => {
     const fee    = md.fees[pp.id];
@@ -6214,7 +6302,7 @@ function finCobrancaModalSend(){
 // ═══════════════════════════════════════════════════════════════
 // RECORRÊNCIAS — formulário e lista
 // ═══════════════════════════════════════════════════════════════
-const REV_CATEGORIES = ['Patrocínio','Convidado','Evento','Outros'];
+const REV_CATEGORIES = ['Patrocínio','Convidado','Rendimento','Evento','Outros'];
 
 function recFormInit(){
   const mSel = document.getElementById('rec-month');
@@ -6588,12 +6676,18 @@ function ppSave(){
 function ppDelete(){
   const pp = personById(_ppEditId);
   if(!pp) return;
-  if(finPersonHasHistory(pp) || (finData.recurrences||[]).some(r => r.personId === pp.id)){
-    toast('⚠️ Tem histórico financeiro — desmarque "Ativo" em vez de excluir.');
+  if((finData.recurrences||[]).some(r => r.personId === pp.id)){
+    toast('⚠️ Essa pessoa tem um lançamento fixo. Apague o lançamento fixo antes.');
     return;
   }
+  const hist = finPersonHasHistory(pp);
+  if(hist && pp.active !== false){
+    toast('⚠️ Tem pagamentos registrados — desmarque "Ativo", salve e depois exclua.');
+    return;
+  }
+  if(personPlayer(pp)){ toast('⚠️ Está no Elenco — exclua pelo Elenco.'); return; }
   ppClose();
-  finConfirm(`🗑️ Excluir "${pp.name}"?`, 'A pessoa sai do cadastro financeiro.', () => {
+  finConfirm(`🗑️ Excluir "${pp.name}"?`, hist ? 'Sai da lista de pessoas. Os pagamentos antigos continuam no caixa, então o saldo não muda.' : 'A pessoa sai do cadastro financeiro.', () => {
     finData.people = finData.people.filter(x => x.id !== pp.id);
     finSave(finData);
     renderFin();
@@ -7463,7 +7557,46 @@ function openEditPlayer(id){
   // Nível: admin vê as estrelas; jogador escolhe só Linha ou Goleiro (o nível dele não aparece)
   if(!admin && !p.isGK) sel.value = 'linha';
   epLvRender();
+  try{ epGuestRender(); }catch(e){ console.warn(e); }
   document.getElementById('ep-modal-overlay').style.display = 'flex';
+}
+// ─── V3: taxa de convidado lançada direto no Elenco (vai para o caixa do mês atual) ───
+function epGuestPerson(){
+  const p = players.find(x => x.id === _editPlayerId);
+  return p ? finPeopleOf().find(x => x.playerId === p.id) || null : null;
+}
+function epGuestRender(){
+  const box = document.getElementById('ep-guest-box'); if(!box) return;
+  const p = players.find(x => x.id === _editPlayerId);
+  const admin = typeof currentRole !== 'undefined' && currentRole === 'admin';
+  const pp = epGuestPerson();
+  if(!admin || !p || !p.isGuest || !pp){ box.innerHTML = ''; return; }
+  const now = new Date(), k = finKey(now.getFullYear(), now.getMonth()), md = finData.months[k];
+  const rs = ((md && md.recvs) || []).filter(r => r.personId === pp.id && finRecvCat(r) === 'Convidado');
+  const fee = finGuestFee();
+  box.innerHTML = `<div class="gbox"><div class="gb-h"><span>Taxa de convidado</span><b>${finFmt(fee)} por jogo</b></div>
+    ${rs.length ? rs.map(r => `<div class="gb-r"><span>${r.paidAt ? finFmtDate(r.paidAt) : MONTHS[now.getMonth()]}${r.note ? ' · ' + finEsc(r.note) : ''}</span>${r.paid ? '<b>pago</b>' : `<button type="button" onclick="epGuestPaid(${r.id})">a receber · marcar pago</button>`}</div>`).join('')
+      : `<div class="gb-r"><span>Nada lançado em ${String(MONTHS[now.getMonth()]).toLowerCase()}.</span></div>`}
+    <div class="gb-b"><button type="button" class="p" onclick="epGuestCharge(true)">${ic('check')} Recebi ${finFmt(fee)} hoje</button><button type="button" class="l" onclick="epGuestCharge(false)">Lançar a receber</button></div></div>`;
+}
+function epGuestCharge(paid){
+  const pp = epGuestPerson(); if(!pp) return;
+  const now = new Date(), y0 = finYear, m0 = finMonth;
+  finYear = now.getFullYear(); finMonth = now.getMonth();
+  const md = finMonthData();
+  md.recvs.push({ id: md.recvNextId++, name: personName(pp), val: finGuestFee(), paid: !!paid, paidAt: paid ? finTodayISO() : null,
+                  due: null, personId: pp.id, cat: 'Convidado', note: null });
+  finYear = y0; finMonth = m0;
+  finSave(finData); try{ renderFin(); }catch(e){}
+  epGuestRender(); haptic();
+  toast(paid ? `✅ ${personName(pp)}: ${finFmt(finGuestFee())} no caixa de ${String(MONTHS[now.getMonth()]).toLowerCase()}` : `📌 ${personName(pp)}: ${finFmt(finGuestFee())} a receber`);
+}
+function epGuestPaid(rid){
+  const pp = epGuestPerson(); if(!pp) return;
+  const now = new Date(), md = finData.months[finKey(now.getFullYear(), now.getMonth())];
+  const r = md && md.recvs.find(x => x.id === rid); if(!r) return;
+  r.paid = true; r.paidAt = finTodayISO();
+  finSave(finData); try{ renderFin(); }catch(e){} epGuestRender(); haptic(); toast('✅ Recebido');
 }
 function epLvRender(){
   const admin = typeof currentRole !== 'undefined' && currentRole === 'admin';
@@ -7672,7 +7805,7 @@ function addOptsSync(){
 }
 
 // ─── ÍCONES ──────────────────────────────────────────────────
-const ICON_PATHS = {"cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><circle cx=\"17\" cy=\"9\" r=\"2.6\"/><path d=\"M16.5 14.6c2.6.2 4.4 1.9 5 5\"/>", "wallet": "<path d=\"M3 7a2 2 0 0 1 2-2h12v4\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M16 13.5h2\"/>", "grill": "<path d=\"M4 10h16a8 8 0 0 1-16 0z\"/><path d=\"M8 18l-2 4M16 18l2 4M9 3c0 1.5 1 1.5 1 3M13 3c0 1.5 1 1.5 1 3\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "shuffle": "<path d=\"M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "refresh": "<path d=\"M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4\"/>", "alert": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v5M12 16.2v.3\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>", "ball": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7l4 3-1.5 4.5h-5L8 10z\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4.4 4-6.5 8-6.5s7 2.1 8 6.5\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01\"/>", "pause": "<path d=\"M9 5v14M15 5v14\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "minus": "<path d=\"M5 12h14\"/>", "save": "<path d=\"M5 3h11l3 3v15H5z\"/><path d=\"M8 3v6h8M8 21v-7h8v7\"/>", "repeat": "<path d=\"M17 2l3 3-3 3\"/><path d=\"M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3\"/><path d=\"M20 13v2a4 4 0 0 1-4 4H4\"/>", "card": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "book": "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z\"/><path d=\"M5 17a3 3 0 0 1 3-3h11\"/>", "bank": "<path d=\"M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18\"/>", "cash": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 12h.01M18 12h.01\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "pin": "<path d=\"M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "star": "<path d=\"M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z\"/>", "party": "<path d=\"M4 20l5-14 9 9z\"/><path d=\"M14 4v2M19 9h2M17 6l1.5-1.5\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/>"};
+const ICON_PATHS = {"chat": "<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z\"/><path d=\"M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01\"/>", "cal": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><circle cx=\"17\" cy=\"9\" r=\"2.6\"/><path d=\"M16.5 14.6c2.6.2 4.4 1.9 5 5\"/>", "wallet": "<path d=\"M3 7a2 2 0 0 1 2-2h12v4\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M16 13.5h2\"/>", "grill": "<path d=\"M4 10h16a8 8 0 0 1-16 0z\"/><path d=\"M8 18l-2 4M16 18l2 4M9 3c0 1.5 1 1.5 1 3M13 3c0 1.5 1 1.5 1 3\"/>", "check": "<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "shuffle": "<path d=\"M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3\"/>", "refresh": "<path d=\"M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "edit": "<path d=\"M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4\"/>", "alert": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v5M12 16.2v.3\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>", "ball": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7l4 3-1.5 4.5h-5L8 10z\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4.4 4-6.5 8-6.5s7 2.1 8 6.5\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01\"/>", "pause": "<path d=\"M9 5v14M15 5v14\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "minus": "<path d=\"M5 12h14\"/>", "save": "<path d=\"M5 3h11l3 3v15H5z\"/><path d=\"M8 3v6h8M8 21v-7h8v7\"/>", "repeat": "<path d=\"M17 2l3 3-3 3\"/><path d=\"M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3\"/><path d=\"M20 13v2a4 4 0 0 1-4 4H4\"/>", "card": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "book": "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z\"/><path d=\"M5 17a3 3 0 0 1 3-3h11\"/>", "bank": "<path d=\"M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18\"/>", "cash": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M6 12h.01M18 12h.01\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "eye": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "pin": "<path d=\"M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "star": "<path d=\"M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z\"/>", "party": "<path d=\"M4 20l5-14 9 9z\"/><path d=\"M14 4v2M19 9h2M17 6l1.5-1.5\"/>", "copy": "<rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3\"/>"};
 function ic(n, c){ return `<svg class="ic ${c||''}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[n]||''}</svg>`; }
 
 // ─── EMOJI → ÍCONE (interface) ───────────────────────────────
@@ -8599,6 +8732,20 @@ function v2HelpInit(root){
 }
 document.addEventListener('DOMContentLoaded', () => v2HelpInit());
 try{ v2HelpInit(); }catch(e){}
+
+// ─── V3: Lançamentos dentro do Mês (Movimentações) ───
+function finMovMount(){
+  const dst = document.getElementById('fin-mov'), src = document.getElementById('fin-sub-entries');
+  if(!dst || !src || dst.dataset.mounted) return;
+  while(src.firstChild) dst.appendChild(src.firstChild);
+  dst.dataset.mounted = '1';
+  const nb = dst.querySelector('.ent-new-btn'); const lab = document.getElementById('fin-mov-label');
+  if(nb && lab){ nb.className = 'v2-add'; nb.innerHTML = '＋ Lançar'; lab.appendChild(nb); }
+  dst.querySelectorAll('.ent-in>.section-label, .ent-out>.section-label').forEach(l => l.classList.add('mov-sub'));
+  try{ v2HelpInit(dst); }catch(e){}
+}
+document.addEventListener('DOMContentLoaded', finMovMount);
+try{ finMovMount(); }catch(e){}
 </script>
 </body>
 </html>
