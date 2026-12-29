@@ -2366,6 +2366,39 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .presence-item.declined .presence-name{text-decoration:line-through;text-decoration-color:#e05252;text-decoration-thickness:2px;color:#999!important}
 .presence-item.owes:not(.selected):not(.declined){border-style:solid!important}
 .pres-away{display:block;font-size:11.5px;color:#e0a83a;font-weight:600}
+
+/* "O que fazer agora" saiu da tela do Financeiro */
+#fin-route{display:none!important}
+
+/* ─── V5 · quadro das mensalidades ─── */
+.fee-board{margin:14px 0 4px;border:1px solid #262626;background:#111;border-radius:14px;padding:12px 12px 10px}
+.fb-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.fb-h b{font-size:16px;color:#7be09b;letter-spacing:.02em;white-space:nowrap}
+.fb-bar{height:6px;border-radius:4px;background:#262626;margin:8px 0 10px;overflow:hidden}
+.fb-bar i{display:block;height:100%;background:linear-gradient(90deg,#2fa65c,#7be09b)}
+.fb-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.fb-l em{flex-basis:100%;font-style:normal;font-size:12px;font-weight:700;color:#999}
+.fb-l.ok em{color:#7be09b;font-size:13px}
+.fb-n{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;border:1px solid #333;color:#ddd}
+.fb-l.dv .fb-n{border-color:rgba(255,140,40,.6);color:#ffc993;background:rgba(255,140,40,.08)}
+.fb-l.dv .fb-n.late{border-color:rgba(224,82,82,.7);color:#f3a5a5;background:rgba(224,82,82,.1)}
+.fb-l.cl .fb-n{border-color:rgba(66,165,245,.6);color:#9fd2ff;background:rgba(66,165,245,.08)}
+.fb-n.me{box-shadow:0 0 0 1.5px var(--gold)}
+.fb-tip{margin-top:9px;font-size:12px;color:#888}.fb-tip b{color:#ccc}
+
+.fg-st b.cl{color:#9fd2ff}
+.rr-fee{font-weight:700;border:0!important;padding:0}
+.rr-fee.ok{color:#7be09b;border-color:rgba(61,190,107,.45)}
+.rr-fee.pend{color:#ffc993;border-color:rgba(255,140,40,.55)}
+.rr-fee.late{color:#f3a5a5;border-color:rgba(224,82,82,.65)}
+.rr-fee.cl{color:#9fd2ff;border-color:rgba(66,165,245,.55)}
+.roster-row .rr-txt{min-width:0;flex:1}
+
+.pres-sub{display:block;font-size:11.5px;font-weight:600;line-height:1.25;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pres-sub i{font-style:normal}
+.ps-ok{color:#7be09b}.ps-pend{color:#ffc993}.ps-late{color:#f3a5a5}.ps-cl{color:#9fd2ff}.ps-away{color:#e0a83a}.ps-cv{color:#c9a0ff}
+.presence-item.declined .pres-sub{text-decoration:none}
+.presence-txt{min-width:0}
 </style>
 </head>
 <body>
@@ -3827,9 +3860,9 @@ function renderPresence(){
     return `
     <div class="presence-item ${p.present?'selected':''} ${owes?(late?'owes late':'owes soon'):''} ${claimed?'claimed':''} ${p.declined?'declined':''} ${can?'':'locked'} ${(!adm && can)?'mine':''}" onclick="toggleP(${p.id})">
       <div class="presence-check">${p.present?ic('check'):p.declined?ic('x'):''}</div>
-      <div class="presence-txt"><span class="presence-name">${p.name}</span>${awayActive(p)?`<small class="pres-away">${finEsc((AWAY_TYPES[p.away.type]||'afastado').toLowerCase())}</small>`:''}</div>
+      <div class="presence-txt"><span class="presence-name">${p.name}</span>${presSubHtml(p)}</div>
       <span class="presence-icons">
-        ${p.isGK?'<span class="pi-gk">GOL</span>':''}${p.isGuest?'<span class="pi-gk cv">CONV</span>':''}
+        ${p.isGK?'<span class="pi-gk">GOL</span>':''}
         ${churStays(p)?`<span class="presence-chur" title="Fica para o churrasco">${ic('grill')}</span>`:''}
         ${adm?`<span class="presence-decline-btn" title="Não vai jogar" onclick="event.stopPropagation();toggleDeclined(${p.id})">${ic('x')}</span>`:''}
       </span>
@@ -3853,6 +3886,18 @@ function playerStats(p){
   if(!played.length) return { jogos:0, pct:null };
   const games = statGames().filter(d => d >= played[0]);
   return { jogos: played.length, pct: games.length ? Math.round(played.length / games.length * 100) : null };
+}
+// ─── V5: situação da mensalidade embaixo do nome, na lista da semana ───
+function presSubHtml(p){
+  const parts = [];
+  if(awayActive(p)) parts.push(`<i class="ps-away">${finEsc((AWAY_TYPES[p.away.type]||'afastado').toLowerCase())}</i>`);
+  if(!p.isGuest && (p.feeMens || p.fee === 'pending')){
+    if(p.fee !== 'pending') parts.push('<i class="ps-ok">em dia</i>');
+    else if(feeClaimed(p)) parts.push('<i class="ps-cl">avisou que pagou</i>');
+    else parts.push(`<i class="${feeLate(p) ? 'ps-late' : 'ps-pend'}">em aberto</i>`);
+  }
+  if(p.isGuest) parts.push('<i class="ps-cv">convidado</i>');
+  return parts.length ? `<small class="pres-sub">${parts.join(' · ')}</small>` : '';
 }
 let _presFilter = 'all';
 function presFilterSet(k){ _presFilter = (_presFilter === k ? 'all' : k); haptic(); renderPresence(); }
@@ -5042,6 +5087,9 @@ function syncFeeStatus(){
                  && !finIsFeePaid(md, pp);
     const fee = owes ? 'pending' : 'ok';
     if(p.fee !== fee){ p.fee = fee; changed = true; }
+    // quem é mensalista neste mês (o quadro de mensalidades da Partidas usa para contar "em dia")
+    const mens = !!(pp && personIsMensalista(pp) && personActiveIn(pp, now.getFullYear(), now.getMonth()));
+    if(p.feeMens !== mens){ p.feeMens = mens; changed = true; }
     // deve também o mês anterior? (fica vermelho mesmo antes do vencimento)
     let late = false;
     if(owes){ const pm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -5803,7 +5851,7 @@ function renderFinFeeGrid(){
     const nm = personName(pp);
     return `<button type="button" class="mf-cell ${isPaid ? 'pg' : cl ? 'cl' : late ? 'late' : ''}" data-id="${pp.id}">
       <span class="mf-ck">${isPaid ? ic('check') : ''}</span><span class="mf-nm">${finEsc(nm)}</span>
-      <span class="mf-v">${String(owed > 1 ? val * owed : val).replace('.', ',')}</span></button>`;
+      <span class="mf-v">${finFmt(owed > 1 ? val * owed : val).replace(',00', '')}</span></button>`;
   };
   const pgN = list.filter(pp => md.fees[pp.id]).length;
   const cntEl2 = document.getElementById('mf-count'); if(cntEl2) cntEl2.textContent = mensal.length;
@@ -7572,6 +7620,10 @@ function renderRoster(){
     const st = playerStats(p);
     const sub = [p.isGK?'Goleiro':'', p.isGuest?'<i class="g">Convidado</i>':'', aw?`<i class="a">${(AWAY_TYPES[p.away.type]||'Afastado')}${p.away.until?` até ${fmtISOShort(p.away.until)}`:''}</i>`:'',
       (!aw && st.jogos) ? `${st.jogos} jogo${st.jogos>1?'s':''}${st.pct!=null?` · ${st.pct}%`:''}` : ''].filter(Boolean).join(' · ');
+    const mens = !p.isGuest && (p.feeMens || p.fee === 'pending');
+    const feeTag = !mens ? '' : p.fee === 'pending'
+      ? (feeClaimed(p) ? '<span class="rr-fee cl">avisou que pagou</span>' : `<span class="rr-fee ${feeLate(p) ? 'late' : 'pend'}">em aberto</span>`)
+      : '<span class="rr-fee ok">em dia</span>';
     return `<button type="button" class="roster-row ${aw?'away':''}" onclick="openEditPlayer(${p.id})">
       ${ufgShield(p)}
       <span class="rr-txt"><span class="rr-name">${finEsc(p.name)}</span>${sub?`<span class="rr-sub">${sub}</span>`:''}</span>
@@ -7671,7 +7723,7 @@ function epFigUpdate(){
   const name = (document.getElementById('ep-name').value || p.name).trim() || p.name;
   const away = _epAway ? (AWAY_TYPES[_epAway] || '') : '';
   box.innerHTML = ufgFigurinha({ name, gk: lv === 'gk', lv, showStars: admin, away, guest: document.getElementById('ep-guest').checked, stats: playerStats(p),
-    fee: admin && !p.isGuest ? (p.fee === 'pending' ? 'pend' : 'ok') : null });
+    fee: !p.isGuest && (p.feeMens || p.fee === 'pending') ? (p.fee === 'pending' ? (feeClaimed(p) ? 'claim' : 'pend') : 'ok') : null });
 }
 // Figurinha no formato do escudo do UFG
 let _figSeq = 0;
@@ -7680,7 +7732,7 @@ function ufgFigurinha(o){
   const top = gk ? 'GOL' : (o.showStars && o.lv && o.lv !== 'linha' ? '★'.repeat(parseInt(o.lv)||1) : (o.guest ? 'CONV.' : 'UFG'));
   const pos = out ? o.away.toUpperCase() : (gk ? 'GOLEIRO' : (o.guest ? 'CONVIDADO' : 'LINHA'));
   const st = [[o.stats && o.stats.jogos ? o.stats.jogos : '—','JOGOS'],[o.stats && o.stats.pct != null ? o.stats.pct + '%' : '—','PRES.']];
-  if(o.fee) st.push([o.fee === 'ok' ? 'EM DIA' : 'ABERTO','MENSAL', o.fee === 'ok' ? 'ok' : 'pend']);
+  if(o.fee) st.push([o.fee === 'ok' ? 'EM DIA' : o.fee === 'claim' ? 'AVISOU' : 'ABERTO','MENSAL', o.fee === 'ok' ? 'ok' : o.fee === 'claim' ? 'cl' : 'pend']);
   const m = gk ? ['#e2f1ff','#4aa8f2','#123c63'] : ['#fbeebf','#d4af37','#6e5410'];
   const bg = gk ? ['#13304d','#081422','#04080d'] : ['#2b2210','#140f06','#080603'];
   const P = UFG_SHIELD_P;
@@ -8815,7 +8867,7 @@ function finMovRender(){
     <div class="mov-r ${r.k} ${r.paid ? '' : 'pend'} ${r.over ? 'over' : ''}" onclick="${r.on}">
       <span class="mov-i">${r.k === 'in' ? '+' : '−'}</span>
       <span class="mov-t">${finEsc(r.t)}<small>${finEsc(r.s)}</small></span>
-      <span class="mov-v">${r.k === 'out' ? '−' : ''}${finFmt(r.v).replace('R$ ', '')}${!r.paid && r.act ? `<button type="button" onclick="event.stopPropagation();${r.act}">${r.k === 'in' ? 'Recebi' : 'Paguei'}</button>` : ''}</span>
+      <span class="mov-v">${r.k === 'out' ? '− ' : ''}${finFmt(r.v)}${!r.paid && r.act ? `<button type="button" onclick="event.stopPropagation();${r.act}">${r.k === 'in' ? 'Recebi' : 'Paguei'}</button>` : ''}</span>
     </div>`).join('')}</div>`
     : `<div class="mov-empty">Nada lançado em ${mes}${_movF === 'in' ? ' nas entradas' : _movF === 'out' ? ' nas saídas' : ''}. Toque em <b>＋ Lançar</b> para registrar.</div>`;
 }
@@ -8833,6 +8885,27 @@ function finMovMount(){
 }
 document.addEventListener('DOMContentLoaded', finMovMount);
 try{ finMovMount(); }catch(e){}
+
+// ─── V5: quadro das mensalidades na Partidas (todo mundo vê quem está em dia) ───
+function renderFeeBoard(){
+  const el = document.getElementById('fee-board'); if(!el) return;
+  const known = players.some(p => typeof p.feeMens === 'boolean');
+  const list = players.filter(p => !p.isGuest && (known ? (p.feeMens || p.fee === 'pending') : (p.fee === 'ok' || p.fee === 'pending'))).sort((a,b) => a.name.localeCompare(b.name));
+  if(!list.length){ el.innerHTML = ''; return; }
+  const ok = list.filter(p => p.fee !== 'pending');
+  const cl = list.filter(p => p.fee === 'pending' && feeClaimed(p));
+  const dv = list.filter(p => p.fee === 'pending' && !feeClaimed(p));
+  const pct = Math.round(ok.length / list.length * 100);
+  const me = typeof meGet === 'function' ? meGet() : null;
+  const nm = p => `<span class="fb-n ${feeLate(p) ? 'late' : ''} ${me && me.id === p.id ? 'me' : ''}">${finEsc(p.name)}</span>`;
+  el.innerHTML = `<div class="fee-board">
+    <div class="fb-h"><span>Mensalidade de ${String(feeMonthName()).toLowerCase()}</span><b>${ok.length} de ${list.length} em dia</b></div>
+    <div class="fb-bar"><i style="width:${pct}%"></i></div>
+    ${dv.length ? `<div class="fb-l dv"><em>Em aberto</em>${dv.map(nm).join('')}</div>` : `<div class="fb-l ok"><em>Todo mundo em dia!</em></div>`}
+    ${cl.length ? `<div class="fb-l cl"><em>Avisaram que pagaram</em>${cl.map(nm).join('')}</div>` : ''}
+    ${dv.length ? `<div class="fb-tip">Viu seu nome? Toque em <b>Ver Pix</b> no seu cartão lá em cima.</div>` : ''}
+  </div>`;
+}
 </script>
 </body>
 </html>
