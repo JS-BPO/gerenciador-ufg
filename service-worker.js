@@ -1,8 +1,9 @@
 // Service Worker — Gerenciador UFG
-// Necessário para o navegador considerar o app "instalável" (critério do Chrome/Edge/Android)
-// e para permitir abrir a tela principal mesmo sem conexão.
+// Com internet: sempre busca a versão mais nova do app (nada fica preso em versão velha).
+// Sem internet: abre a última cópia guardada, em vez da tela de erro do navegador.
+// Só mexe nos arquivos do próprio site — Firebase/Google passam direto, sem cache.
 
-const CACHE_NAME = 'gerenciador-ufg-v1';
+const CACHE_NAME = 'gerenciador-ufg-v2';
 const APP_SHELL = [
   './index.html',
   './manifest.json',
@@ -14,7 +15,7 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -22,36 +23,39 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
 
-// Estratégia: network-first para HTML (sempre busca a versão mais nova quando online),
-// cache-first para os demais arquivos estáticos (ícones, manifest).
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if(req.method !== 'GET') return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;           // Firebase, fontes etc.: direto na rede
+  if (url.searchParams.has('vcheck')) return;                 // checagem de versão nova: sempre na rede
 
   const isHTML = req.mode === 'navigate' || req.destination === 'document';
+  const isApp = isHTML && /\/(index\.html)?$/.test(url.pathname);
 
-  if(isHTML){
+  if (isHTML) {
+    // Rede primeiro, sem cache do navegador: sempre a versão publicada mais nova
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(isApp ? './index.html' : url.pathname, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((res) => res || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(isApp ? './index.html' : url.pathname).then((r) => r || caches.match('./index.html'))
+        )
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
-  );
+  // Ícones e manifest: cache primeiro, rede se não tiver
+  event.respondWith(caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req)));
 });

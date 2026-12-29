@@ -6845,7 +6845,13 @@ function sendConfirmationList(){
   haptic();
   if(gameIsCancelled()){ toast('⚠️ O jogo desta semana está cancelado. Reative para enviar a lista.'); return; }
   toast('🔄 Atualizando a lista…');
-  playersFetchFresh(3500).then(ok => { if(!ok) toast('📶 Não deu para atualizar agora: usando a lista deste aparelho.'); _sendConfirmationListOpen(); });
+  playersFetchFresh(3500).then(ok => {
+    const age = Date.now() - (window.__ufgLastPlayersSnap || 0);
+    if(ok || age < 10 * 60 * 1000){ _sendConfirmationListOpen(); return; }
+    // Sem internet e lista velha neste aparelho: não deixa sair lista errada sem avisar
+    const quando = window.__ufgLastPlayersSnap ? 'há ' + Math.round(age / 60000) + ' min' : 'em outro momento';
+    finConfirm('Sem conexão', `Não deu para buscar a lista na nuvem. A deste aparelho foi atualizada ${quando} e pode estar errada. Enviar mesmo assim?`, () => _sendConfirmationListOpen(), null, 'Enviar mesmo assim');
+  });
 }
 function _sendConfirmationListOpen(){
   if(gameIsCancelled()){ toast('⚠️ O jogo desta semana está cancelado. Reative para enviar a lista.'); return; }
@@ -8490,6 +8496,10 @@ function finMovMount(){
 document.addEventListener('DOMContentLoaded', finMovMount);
 try{ finMovMount(); }catch(e){}
 
+// ─── APP OFFLINE: guarda uma cópia do app no celular (abre mesmo sem sinal) ───
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').catch(() => {}); });
+}
 </script>
 </body>
 </html>
