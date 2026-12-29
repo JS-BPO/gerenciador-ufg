@@ -8327,7 +8327,20 @@ function fbPush(doc, data){
 // Atualiza o indicador visual de sincronização no header.
 // Estados: 'synced' (🟢), 'syncing' (🟡), 'offline' (⚪), 'error' (🔴)
 const SYNC_LABELS = { synced:'sincronizado', syncing:'sincronizando…', offline:'offline', error:'erro de sync' };
+let _syncHealT = null;
 function setSyncStatus(state){
+  // Erro não fica "preso": confere a conexão de novo; se a nuvem responde, volta para sincronizado
+  clearTimeout(_syncHealT);
+  if(state === 'error'){
+    _syncHealT = setTimeout(() => {
+      try{
+        if(!currentRole || typeof fbDB === 'undefined' || !fbDB || !fbAuth || !fbAuth.currentUser) return;
+        fbDB.collection('ufg').doc('players').get({ source: 'server' })
+          .then(() => { const g = document.getElementById('gear-btn'); if(g && g.dataset.sync === 'error') setSyncStatus('synced'); })
+          .catch(() => {});
+      }catch(e){}
+    }, 5000);
+  }
   const g = document.getElementById('gear-btn');
   if(g){ g.dataset.sync = state; g.setAttribute('aria-label', 'Ajustes (status da nuvem: ' + (SYNC_LABELS[state] || state) + ')'); }
   const ss = document.getElementById('set-sync');
@@ -8466,6 +8479,8 @@ function fbStopSync(){
 // Jogador entra anônimo (sem custo de conta); Admin usa e-mail fixo + a própria senha do sistema.
 function fbSignIn(role, pass){
   if(!fbAuth) return;
+  // se acabou de sair de outra conta, entra só depois que a saída terminar
+  if(window.__ufgLogoutP){ const w = window.__ufgLogoutP; w.then(() => fbSignIn(role, pass)); return; }
   const p = role === 'admin'
     ? fbAuth.signInWithEmailAndPassword(FB_ADMIN_EMAIL, pass)
     : fbAuth.signInAnonymously();
@@ -8754,8 +8769,13 @@ function doLogout(){
   sessionStorage.removeItem(AUTH_KEY);
   try{ localStorage.removeItem(REMEMBER_KEY); }catch(e){}
   currentRole = null;
-  fbStopSync();
-  if(fbAuth) fbAuth.signOut().catch(()=>{});
+  // Espera as gravações pendentes (ex.: cancelar o jogo) chegarem à nuvem ANTES de sair da conta.
+  // Sem isso, elas eram reenviadas já como jogador, recusadas, e o app ficava em "erro de sync".
+  const finish = () => { fbStopSync(); if(fbAuth) return fbAuth.signOut().catch(()=>{}); };
+  try{
+    const wait = (typeof fbDB !== 'undefined' && fbDB && fbDB.waitForPendingWrites) ? fbDB.waitForPendingWrites() : Promise.resolve();
+    window.__ufgLogoutP = Promise.race([wait, new Promise(r => setTimeout(r, 4000))]).then(finish, finish).then(() => { window.__ufgLogoutP = null; });
+  }catch(e){ finish(); }
   // Reset login form
   document.getElementById('login-pass').value = '';
   document.getElementById('login-error').classList.remove('show');
