@@ -2386,7 +2386,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .fb-n.me{box-shadow:0 0 0 1.5px var(--gold)}
 .fb-tip{margin-top:9px;font-size:12px;color:#888}.fb-tip b{color:#ccc}
 
-.fg-st b.cl{color:#9fd2ff}
+.fg-st b.cl{color:#9fd2ff}.fg-st b.soon{color:#ffc993}.fg-st b.pend{color:#f3a5a5!important}
 .rr-fee{font-weight:700;border:0!important;padding:0}
 .rr-fee.ok{color:#7be09b;border-color:rgba(61,190,107,.45)}
 .rr-fee.pend{color:#ffc993;border-color:rgba(255,140,40,.55)}
@@ -3888,14 +3888,24 @@ function playerStats(p){
   return { jogos: played.length, pct: games.length ? Math.round(played.length / games.length * 100) : null };
 }
 // ─── V5: situação da mensalidade embaixo do nome, na lista da semana ───
+function feeState(p){
+  // 'ok' em dia · 'claim' avisou · 'soon' vence até o dia X · 'late' em aberto (passou do dia ou deve mês anterior) · null = não é mensalista
+  if(!p || p.isGuest || !(p.feeMens || p.fee === 'pending')) return null;
+  const stale = p.feeYM && p.feeYM !== feeYM();      // virou o mês e o admin ainda não abriu o app
+  if(stale) return p.fee === 'pending' ? 'late' : 'soon';
+  if(p.fee !== 'pending') return 'ok';
+  if(feeClaimed(p)) return 'claim';
+  return feeLate(p) ? 'late' : 'soon';
+}
+function feeDueTxt(){ const d = new Date(), last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate(); return 'vence dia ' + Math.min(feeDueDay || last, last); }
 function presSubHtml(p){
   const parts = [];
   if(awayActive(p)) parts.push(`<i class="ps-away">${finEsc((AWAY_TYPES[p.away.type]||'afastado').toLowerCase())}</i>`);
-  if(!p.isGuest && (p.feeMens || p.fee === 'pending')){
-    if(p.fee !== 'pending') parts.push('<i class="ps-ok">em dia</i>');
-    else if(feeClaimed(p)) parts.push('<i class="ps-cl">avisou que pagou</i>');
-    else parts.push(`<i class="${feeLate(p) ? 'ps-late' : 'ps-pend'}">em aberto</i>`);
-  }
+  const st = feeState(p);
+  if(st === 'ok') parts.push('<i class="ps-ok">em dia</i>');
+  else if(st === 'claim') parts.push('<i class="ps-cl">avisou que pagou</i>');
+  else if(st === 'soon') parts.push(`<i class="ps-pend">${feeDueTxt()}</i>`);
+  else if(st === 'late') parts.push('<i class="ps-late">em aberto</i>');
   if(p.isGuest) parts.push('<i class="ps-cv">convidado</i>');
   return parts.length ? `<small class="pres-sub">${parts.join(' · ')}</small>` : '';
 }
@@ -5090,6 +5100,8 @@ function syncFeeStatus(){
     // quem é mensalista neste mês (o quadro de mensalidades da Partidas usa para contar "em dia")
     const mens = !!(pp && personIsMensalista(pp) && personActiveIn(pp, now.getFullYear(), now.getMonth()));
     if(p.feeMens !== mens){ p.feeMens = mens; changed = true; }
+    // mês a que essa situação se refere (na virada, quem ainda não foi atualizado aparece como "vence dia X")
+    const ym = feeYM(now); if(p.feeYM !== ym){ p.feeYM = ym; changed = true; }
     // deve também o mês anterior? (fica vermelho mesmo antes do vencimento)
     let late = false;
     if(owes){ const pm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -7723,7 +7735,7 @@ function epFigUpdate(){
   const name = (document.getElementById('ep-name').value || p.name).trim() || p.name;
   const away = _epAway ? (AWAY_TYPES[_epAway] || '') : '';
   box.innerHTML = ufgFigurinha({ name, gk: lv === 'gk', lv, showStars: admin, away, guest: document.getElementById('ep-guest').checked, stats: playerStats(p),
-    fee: !p.isGuest && (p.feeMens || p.fee === 'pending') ? (p.fee === 'pending' ? (feeClaimed(p) ? 'claim' : 'pend') : 'ok') : null });
+    fee: feeState(p) });
 }
 // Figurinha no formato do escudo do UFG
 let _figSeq = 0;
@@ -7732,7 +7744,7 @@ function ufgFigurinha(o){
   const top = gk ? 'GOL' : (o.showStars && o.lv && o.lv !== 'linha' ? '★'.repeat(parseInt(o.lv)||1) : (o.guest ? 'CONV.' : 'UFG'));
   const pos = out ? o.away.toUpperCase() : (gk ? 'GOLEIRO' : (o.guest ? 'CONVIDADO' : 'LINHA'));
   const st = [[o.stats && o.stats.jogos ? o.stats.jogos : '—','JOGOS'],[o.stats && o.stats.pct != null ? o.stats.pct + '%' : '—','PRES.']];
-  if(o.fee) st.push([o.fee === 'ok' ? 'EM DIA' : o.fee === 'claim' ? 'AVISOU' : 'ABERTO','MENSAL', o.fee === 'ok' ? 'ok' : o.fee === 'claim' ? 'cl' : 'pend']);
+  if(o.fee) st.push([{ ok:'EM DIA', claim:'AVISOU', soon:feeDueTxt().replace('vence dia', 'DIA'), late:'ABERTO' }[o.fee] || 'ABERTO', 'MENSAL', { ok:'ok', claim:'cl', soon:'soon', late:'pend' }[o.fee] || 'pend']);
   const m = gk ? ['#e2f1ff','#4aa8f2','#123c63'] : ['#fbeebf','#d4af37','#6e5410'];
   const bg = gk ? ['#13304d','#081422','#04080d'] : ['#2b2210','#140f06','#080603'];
   const P = UFG_SHIELD_P;
